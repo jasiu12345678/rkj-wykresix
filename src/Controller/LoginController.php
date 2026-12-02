@@ -13,7 +13,7 @@ class LoginController extends AbstractController
     public function login(AuthenticationUtils $authenticationUtils): Response
     {
         if ($this->getUser()) {
-            return $this->redirect('/sheets');
+            return $this->redirect('/sheet');
         }
 
         // get the login error if there is one

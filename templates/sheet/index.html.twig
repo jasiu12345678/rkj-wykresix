@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Widok glowny{% endblock %}
+
+{% block body %}
+<style>
+   .container {
+        border: 5px, black;
+        background-color: lightgray;
+        text-align: center;
+   }
+
+   #new-sheet {
+    border-radius: 4px;
+    background-color: #04AA6D;
+    cursor: pointer;
+    text-align: center;
+    font-size: 20px;
+   }
+</style>
+
+<div class="container">
+    <h1>Witamy w wykresiXxx</h1>
+    <h2>Nie masz żadnych skoroszytów.</h2>
+    <button id="new-sheet">Dodaj nowy (+)</button>
+</div>
+{% endblock %}

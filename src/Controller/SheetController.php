@@ -1,0 +1,18 @@
+<?php
+
+namespace App\Controller;
+
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+
+final class SheetController extends AbstractController
+{
+    #[Route('/sheet', name: 'app_sheet')]
+    public function index(): Response
+    {
+        return $this->render('sheet/index.html.twig', [
+            'controller_name' => 'SheetController',
+        ]);
+    }
+}

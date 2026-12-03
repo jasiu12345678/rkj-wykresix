@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Widok glowny{% endblock %}
+
+{% block body %}
+<style>
+   .container {
+        border: 5px, black;
+        background-color: lightgray;
+        text-align: center;
+   }
+
+   #new-sheet {
+    border-radius: 4px;
+    background-color: #04AA6D;
+    cursor: pointer;
+    text-align: center;
+    font-size: 20px;
+   }
+</style>
+
+<div class="container">
+    <h1>Stwórz swój nowy wykresiX</h1>
+    <p>Nazwa: </p>
+    <input type="text">
+    <a href="{{ path('app_sheet') }}" class="button">Powrot do strony glownej</a>
+</div>
+{% endblock %}

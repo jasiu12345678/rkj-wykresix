@@ -33,4 +33,28 @@ class LoginController extends AbstractController
     {
         throw new \LogicException('This method can be blank - it will be intercepted by the logout key on your firewall.');
     }
+
+    #[Route('/privacy', name: 'app_privacy')]
+    public function privacy(): Response
+    {
+        return $this->render('login/privacy.html.twig', [
+            'controller_name' => 'LoginController',
+        ]);
+    }
+
+    #[Route('/cookies', name: 'app_cookies')]
+    public function cookies(): Response
+    {
+        return $this->render('login/cookies.html.twig', [
+            'controller_name' => 'LoginController',
+        ]);
+    }
+
+    #[Route('/rodo', name: 'app_rodo')]
+    public function rodo(): Response
+    {
+        return $this->render('login/rodo.html.twig', [
+            'controller_name' => 'LoginController',
+        ]);
+    }
 }

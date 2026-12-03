@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nota ciasteczek{% endblock %}
+
+{% block body %}
+<style>
+   .container {
+        border: 5px, black;
+        background-color: lightgray;
+        text-align: center;
+   }
+
+   #new-sheet {
+    border-radius: 4px;
+    background-color: #04AA6D;
+    cursor: pointer;
+    text-align: center;
+    font-size: 20px;
+   }
+
+   img {
+    max-width: 600px;
+   }
+</style>
+
+<div class="container">
+    <h1>Ciasteczka</h1>
+    <img src="https://a.allegroimg.com/original/11e853/71daacc446ab9118bf791434d7e2/Biscotto-Spekulatius-Swiateczne-Ciastka-Korzenne-600g" alt="ciasteczka!">
+    <br>
+    <a href="{{ path('app_login') }}" class="button">Powrot do ekranu logowania</a>
+</div>
+{% endblock %}

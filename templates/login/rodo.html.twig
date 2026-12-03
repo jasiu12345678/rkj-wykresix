@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nota ciasteczek{% endblock %}
+
+{% block body %}
+<style>
+   .container {
+        border: 5px, black;
+        background-color: lightgray;
+        text-align: center;
+   }
+
+   #new-sheet {
+    border-radius: 4px;
+    background-color: #04AA6D;
+    cursor: pointer;
+    text-align: center;
+    font-size: 20px;
+   }
+
+   img {
+    max-width: 600px;
+   }
+</style>
+
+<div class="container">
+    <h1>Informacja o rodo</h1>
+    <p>WykresiX, zgodnie z rozporządeniem Parlamentu Unii Europejskiej (UE) nr 2137 z dnia 13 maja 2016, stosuje następujące zasady przetwarzania danych osobowych:</p>
+    <p>nie stosuje.</p>
+    <p>Jezeli chcesz, moge takze wypisac inne noty, np. przestrzeganie Dekalogu albo Konstytucji Moldawii</p>
+    <br>
+
+    <a href="{{ path('app_login') }}" class="button">Powrot do ekranu logowania</a>
+</div>
+{% endblock %}

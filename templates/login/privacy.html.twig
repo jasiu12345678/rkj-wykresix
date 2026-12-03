@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Polityka prywatności{% endblock %}
+
+{% block body %}
+    <h1 class="h3 mb-3 font-weight-normal">Polityka prywatności</h1>
+
+    <h2 class="h5">Jakie dane zbieramy</h2>
+    <p>Do założenia konta i logowania przechowujemy adres e-mail oraz hasło w postaci zaszyfrowanej (hash). Przechowujemy też pomiary i skoroszyty, które sam dodasz.</p>
+
+    <h2 class="h5">Ciasteczka</h2>
+    <p>Używamy wyłącznie niezbędnego ciasteczka sesji, które utrzymuje Cię zalogowanym. Nie używamy ciasteczek reklamowych ani analitycznych.</p>
+
+    <h2 class="h5">Cel i podstawa przetwarzania</h2>
+    <p>Dane przetwarzamy wyłącznie w celu świadczenia usługi, na podstawie art. 6 ust. 1 lit. b RODO (rozporządzenie Parlamentu Europejskiego i Rady (UE) 2016/679).</p>
+
+    <h2 class="h5">Twoje prawa</h2>
+    <p>Masz prawo dostępu do swoich danych, ich poprawienia oraz usunięcia konta. Dane nie są przekazywane osobom trzecim.</p>
+
+    <a href="{{ path('app_login') }}" class="btn btn-primary">Powrót do logowania</a>
+{% endblock %}

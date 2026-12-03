@@ -38,7 +38,13 @@ security:
     access_control:
         # - { path: ^/admin, roles: ROLE_ADMIN }
         # - { path: ^/profile, roles: ROLE_USER }
-        - { path: ^/sheet, roles: ROLE_USER }
+        # Public pages (FR-01..FR-03, FR-06): home/login, registration, privacy policy, logout
+        - { path: ^/$, roles: PUBLIC_ACCESS }
+        - { path: ^/register$, roles: PUBLIC_ACCESS }
+        - { path: ^/privacy$, roles: PUBLIC_ACCESS }
+        - { path: ^/logout$, roles: PUBLIC_ACCESS }
+        # Everything else requires login; guests are redirected to the login page (FR-04)
+        - { path: ^/, roles: ROLE_USER }
 
 when@test:
     security:

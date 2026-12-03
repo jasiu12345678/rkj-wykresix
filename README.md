@@ -1,2 +1,4 @@
 # rkj-wykresix
-aplikacja do kreslenia wykresow na podstawie pomiarow wklepanych przez usera.
+Aplikacja grupy "rkj" do zbierania i wizualizowania pomiarów przez użytkownika. Projekt realizowany w semestrze zimowym roku akademickiego 2026/2027 na przedmiocie "Aplikacje internetowe", kierunku Informatyka, wydziału Informatyki, Zachodiopomorskiego Uniwersytetu Technologicznego w Szcecinie.
+
+Aplikacja działa na frameworku Symfony.

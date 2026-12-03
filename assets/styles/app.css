@@ -1,3 +1,70 @@
+/*
+ * Mobile first: the base rules target phones,
+ * min-width media queries add changes for bigger screens.
+ * Bootstrap 5 is loaded before this file (see assets/app.js).
+ */
+
 body {
     background-color: skyblue;
+    /* keep the footer at the bottom on short pages */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+/* Forms: full width on phones, a readable column on bigger screens */
+main form {
+    max-width: 28rem;
+    margin-inline: auto;
+}
+
+main form > .form-control {
+    margin-bottom: 0.75rem;
+}
+
+/* Big, easy-to-tap buttons stacked on phones */
+main form .btn {
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+@media (min-width: 576px) {
+    main form .btn {
+        width: auto;
+    }
+}
+
+/* Interaction feedback */
+.btn,
+a {
+    transition: transform 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+}
+
+.btn:active {
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+a:hover {
+    text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+    outline: 3px solid #0d6efd;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
 }

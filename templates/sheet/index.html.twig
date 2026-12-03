@@ -10,18 +10,29 @@
         text-align: center;
    }
 
-   #new-sheet {
-    border-radius: 4px;
-    background-color: #04AA6D;
-    cursor: pointer;
-    text-align: center;
-    font-size: 20px;
+    #new-sheet {
+        border-radius: 4px;
+        background-color: #04AA6D;
+        cursor: pointer;
+        text-align: center;
+        font-size: 20px;
+    }
+
+    a {
+        padding: 1px 6px;
+        border: 1px outset buttonborder;
+        border-radius: 3px;
+        backgorund-color: 04AA6D;
    }
 </style>
 
 <div class="container">
     <h1>Witamy w wykresiXxx</h1>
     <h2>Nie masz żadnych skoroszytów.</h2>
-    <button id="new-sheet">Dodaj nowy (+)</button>
+    {# <button id="new-sheet">Dodaj nowy (+)</button> #}
+
+    <a href="{{ path('app_sheet_new') }}" class="button">Dodaj nowy skoroszyt (+)</a>
+    <a href="{{ path('app_logout') }}" class="button">Wyloguj sie, dowidzenia</a>
+
 </div>
 {% endblock %}

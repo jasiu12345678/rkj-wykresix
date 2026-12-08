@@ -1,13 +1,13 @@
-{% extends 'base.html.twig' %}
+{% extends 'sheet/sheet.html.twig' %}
 
-{% block title %}Widok glowny{% endblock %}
+{% block title %}WykresiX - ekran główny{% endblock %}
 
 {% block body %}
 <style>
    .container {
         border: 5px, black;
         background-color: lightgray;
-        text-align: center;
+        text-align: left;
    }
 
     #new-sheet {
@@ -23,13 +23,11 @@
         border: 1px outset buttonborder;
         border-radius: 3px;
         backgorund-color: 04AA6D;
-   }
+    }
 </style>
 
 <div class="container">
-    <h1>Witamy w wykresiXxx</h1>
-    <h2>Nie masz żadnych skoroszytów.</h2>
-    {# <button id="new-sheet">Dodaj nowy (+)</button> #}
+    <h2>Moje skoroszyty.</h2>
 
     <a href="{{ path('app_sheet_new') }}" class="button">Dodaj nowy skoroszyt (+)</a>
     <a href="{{ path('app_logout') }}" class="button">Wyloguj sie, dowidzenia</a>

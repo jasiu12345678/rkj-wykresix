@@ -23,4 +23,12 @@ final class SheetController extends AbstractController
             'controller_name' => 'SheetController',
         ]);
     }
+
+    #[Route('/sheet/account', name: 'app_sheet_account')]
+    public function account(): Response
+    {
+        return $this->render('sheet/account.html.twig', [
+            'controller_name' => 'SheetController',
+        ]);
+    }
 }

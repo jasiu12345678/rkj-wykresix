@@ -1,0 +1,76 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ workbook.title ?? 'Skoroszyt' }} — Pomiary{% endblock %}
+
+{% block body %}
+    <section class="sheet-measurements">
+        <p><a href="{{ path('app_sheet') }}">&larr; Wróć do skoroszytów</a></p>
+
+        <h1>{{ workbook.title ?? ('Skoroszyt #' ~ workbook.id) }}</h1>
+
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="flash flash-{{ label }}">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <h2>Dodaj pomiar</h2>
+        <form method="post" action="{{ path('measurement_new', { id: workbook.id }) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('create_measurement_' ~ workbook.id) }}">
+
+            <div>
+                <label for="measurement_value">Wartość</label>
+                <input id="measurement_value" name="value" type="number" step="0.01" required placeholder="np. 72.50">
+            </div>
+
+            <div>
+                <label for="measurement_date">Data pomiaru</label>
+                <input id="measurement_date" name="measured_at" type="date" required value="{{ 'now'|date('Y-m-d') }}">
+            </div>
+
+            <div>
+                <label for="measurement_note">Notatka (opcjonalnie)</label>
+                <input id="measurement_note" name="note" type="text" maxlength="255" placeholder="np. na czczo">
+            </div>
+
+            <button type="submit">Dodaj pomiar</button>
+        </form>
+
+        <h2>Historia pomiarów ({{ measurements|length }})</h2>
+
+        {% if measurements is empty %}
+            <p>Brak zapisanych pomiarów w tym skoroszycie.</p>
+        {% else %}
+            <table>
+                <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Wartość</th>
+                    <th>Notatka</th>
+                    <th>Akcje</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for measurement in measurements %}
+                    <tr>
+                        <td>{{ measurement.measuredAt ? measurement.measuredAt|date('Y-m-d') : '-' }}</td>
+                        <td>{{ measurement.value }}</td>
+                        <td>{{ measurement.note ?: '-' }}</td>
+                        <td>
+                            <a href="{{ path('measurement_edit', { id: measurement.id }) }}">Edytuj</a>
+
+                            <form method="post"
+                                  action="{{ path('measurement_delete', { id: measurement.id }) }}"
+                                  style="display:inline;"
+                                  onsubmit="return confirm('Czy na pewno chcesz usunąć ten pomiar?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete_measurement_' ~ measurement.id) }}">
+                                <button type="submit">Usuń</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </section>
+{% endblock %}

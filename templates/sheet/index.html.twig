@@ -1,0 +1,62 @@
+{% extends 'sheet/sheet.html.twig' %}
+
+{% block title %}WykresiX - ekran główny{% endblock %}
+
+{% block body %}
+    <style>
+        .container {
+            border: 5px solid black;
+            background-color: lightgray;
+            text-align: left;
+            padding: 16px;
+        }
+
+        .new-sheet-btn,
+        a.button {
+            display: inline-block;
+            padding: 6px 12px;
+            border: 1px solid #038a58;
+            border-radius: 4px;
+            background-color: #04AA6D;
+            color: #ffffff;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .new-sheet-btn:hover,
+        a.button:hover {
+            background-color: #039660;
+        }
+
+        .sheets-list {
+            margin-top: 16px;
+            padding-left: 20px;
+        }
+
+        .sheets-list li {
+            margin-bottom: 8px;
+        }
+    </style>
+
+    <div class="container">
+        <h2>Moje skoroszyty.</h2>
+
+        <a href="{{ path('app_sheet_new') }}" class="button new-sheet-btn">Dodaj nowy skoroszyt (+)</a>
+
+        {% if workbooks is defined %}
+            {% if workbooks is empty %}
+                <p>Nie masz jeszcze żadnego skoroszytu.</p>
+            {% else %}
+                <ul class="sheets-list">
+                    {% for workbook in workbooks %}
+                        <li>
+                            <strong>{{ workbook.title ?? ('Skoroszyt #' ~ workbook.id) }}</strong>
+                            — <a href="{{ path('app_sheet_show', { id: workbook.id }) }}">Otwórz pomiary</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endblock %}

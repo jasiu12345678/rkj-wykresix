@@ -1,0 +1,60 @@
+Co trzeba zrobić
+
+1. Strona główna (/)
+- Krótki opis, do czego jest Wykresix.
+- Zdanie, że apka tylko zapisuje pomiary i nie daje porad zdrowotnych.
+- Gość widzi przyciski „Zaloguj się” i „Załóż konto”.
+- Zalogowany widzi „Zalogowano jako: [e-mail]” i przycisk „Moje skoroszyty”.
+- Przykładowy wykres dorzucimy później.
+
+2. Logowanie (/login)
+- Przenosimy logowanie spod / na /login, bo / to teraz strona główna.
+- Po zalogowaniu użytkownik trafia do swoich skoroszytów.
+- Po wylogowaniu wraca na stronę główną.
+
+3. Reset hasła
+- Strona z polem na e-mail i przyciskiem „Wyślij link”.
+- Strona z komunikatem „Sprawdź skrzynkę”.
+- Strona z linku w mailu, gdzie wpisujesz nowe hasło. Link działa tylko raz i wygasa po godzinie.
+
+4. Moje skoroszyty (/sheet)
+- Lista skoroszytów użytkownika: nazwa, jednostka, ile jest pomiarów, ostatni pomiar.
+- Jak nie ma żadnego, pokazujemy „Dodaj pierwszy skoroszyt”.
+- Przycisk do dodania nowego skoroszytu.
+
+5. Nowy skoroszyt (/sheet/new)
+- Formularz: nazwa (obowiązkowa, do 100 znaków) i jednostka (np. kg, do 20 znaków).
+- Po zapisaniu przechodzimy do nowego skoroszytu.
+
+6. Pojedynczy skoroszyt (/sheet/{id})
+
+Od góry:
+- Filtr dat „od” i „do” plus przycisk „Wyczyść”.
+- Wykres pomiarów.
+- Formularz dodania pomiaru: data (domyślnie dzisiaj), wartość, notatka.
+- Tabela pomiarów, przy każdym ołówek (edycja) i kosz (usuwanie).
+
+Dodawanie, edycja i usuwanie działają bez przeładowania strony.
+
+7. Edycja skoroszytu (/sheet/{id}/edit)
+- Zmiana nazwy, jednostki i celu.
+- Włączenie lub wyłączenie udostępniania i link do skopiowania.
+- Usunięcie skoroszytu, z pytaniem „Na pewno?”.
+
+8. Udostępniony skoroszyt (/share/{kod})
+- Widok dla każdego, kto ma link, bez logowania.
+- Tylko oglądanie: wykres i lista, bez edycji.
+
+9. Konto (/account)
+- Zmiana hasła: obecne hasło i dwa razy nowe.
+- Informacja, że konto usuwa się mailem do wsparcia.
+- Wybór języka: polski albo angielski.
+
+10. Pasek u góry po zalogowaniu
+- Linki: „Moje skoroszyty”, „Konto”, „Wyloguj”.
+
+Ważne przy wszystkim
+- Nikt nie może zobaczyć ani zmienić cudzego skoroszytu przez wpisanie innego numeru w adresie.
+- Przed każdym usuwaniem pytamy „Na pewno?”.
+- Błędy w formularzu pokazujemy pod polem, a po udanej akcji krótki komunikat.
+- Wszystko ma działać na telefonie.

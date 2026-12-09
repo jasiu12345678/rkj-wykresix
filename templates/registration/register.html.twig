@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rejestracja{% endblock %}
+
+{% block body %}
+    {{ form_errors(registrationForm) }}
+
+    {{ form_start(registrationForm) }}
+        {{ form_row(registrationForm.email, {
+            label: 'E-mail'
+        }) }}
+        {{ form_row(registrationForm.plainPassword) }}
+        {{ form_row(registrationForm.agreeTerms, {
+            label: 'Akceptuję <a href="' ~ path('app_privacy') ~ '" target="_blank">politykę prywatności</a>',
+            label_html: true
+        }) }}
+
+        <button type="submit" class="btn btn-lg btn-primary">Zarejestruj się</button>
+        <span>
+            Masz już konto? <a href="{{ path('app_login') }}">Zaloguj się</a>
+        </span>
+    {{ form_end(registrationForm) }}
+{% endblock %}

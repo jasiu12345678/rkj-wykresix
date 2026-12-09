@@ -1,3 +1,425 @@
+/*
+ * Mobile first: the base rules target phones,
+ * min-width media queries add changes for bigger screens.
+ * Bootstrap 5 is loaded before this file (see assets/app.js),
+ * so its CSS variables and components are overridden here.
+ */
+
+/* ---------- Fonts (self-hosted, no request to Google) ---------- */
+
+@font-face {
+    font-family: 'IBM Plex Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'IBM Plex Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/ibm-plex-sans-latin-ext-400-normal.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'IBM Plex Sans';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'IBM Plex Sans';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/ibm-plex-sans-latin-ext-500-normal.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'IBM Plex Sans';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/ibm-plex-sans-latin-700-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'IBM Plex Sans';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/ibm-plex-sans-latin-ext-700-normal.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Mono is only used for the "wx" logo mark */
+@font-face {
+    font-family: 'IBM Plex Mono';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/ibm-plex-mono-latin-700-normal.woff2') format('woff2');
+}
+
+/* ---------- Design tokens (from the Wykresix mockup) ---------- */
+
+:root {
+    --wx-ink: #0A0A0A;
+    --wx-ink-soft: #333;
+    --wx-line: #DADADA;
+    --wx-accent: #00D26A;
+    --wx-accent-hover: #00B85D;
+    --wx-error: #C4281C;
+    --wx-error-bg: #FDF1F0;
+    --wx-error-text: #8F1D14;
+    --wx-success-bg: #E6FBEF;
+    --wx-control-height: 52px;
+    --wx-shell-width: 1280px;
+    --wx-content-width: 1120px;
+    --wx-gutter: 20px;
+
+    /* Bootstrap overrides: flat, black on white, square corners */
+    --bs-body-font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --bs-body-color: var(--wx-ink);
+    --bs-body-bg: #fff;
+    --bs-emphasis-color: var(--wx-ink);
+    --bs-secondary-color: var(--wx-ink-soft);
+    --bs-border-color: var(--wx-line);
+    --bs-link-color: var(--wx-ink);
+    --bs-link-color-rgb: 10, 10, 10;
+    --bs-link-hover-color: #444;
+    --bs-link-hover-color-rgb: 68, 68, 68;
+    --bs-border-radius: 0;
+    --bs-border-radius-sm: 0;
+    --bs-border-radius-lg: 0;
+    --bs-border-radius-xl: 0;
+    --bs-border-radius-xxl: 0;
+    --bs-border-radius-pill: 0;
+    --bs-focus-ring-color: rgba(10, 10, 10, 0.25);
+}
+
+/* ---------- Page shell ---------- */
+
 body {
-    background-color: skyblue;
+    /* keep the footer at the bottom on short pages */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+h1, h2, h3 {
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+
+.site-header,
+.site-footer {
+    border-color: var(--wx-line);
+    border-style: solid;
+    border-width: 0;
+}
+
+.site-header {
+    border-bottom-width: 1px;
+}
+
+.site-footer {
+    border-top-width: 1px;
+}
+
+.site-header__inner,
+.site-footer__inner,
+.cookie-banner__inner {
+    max-width: var(--wx-shell-width);
+    margin-inline: auto;
+    padding: 12px var(--wx-gutter);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+}
+
+.site-header__inner {
+    flex-wrap: nowrap;
+    padding-block: 8px;
+}
+
+.site-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    font-size: 18px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.site-logo__mark {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 15px;
+    font-weight: 700;
+    background: var(--wx-accent);
+    padding: 4px 7px;
+}
+
+/* With the user menu shown, the word "Wykresix" only fits on wide screens */
+.site-logo__name--wide {
+    display: none;
+}
+
+.site-nav {
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+}
+
+/* Who is logged in: hidden on phones (no room), shown from tablet width */
+.site-nav__user {
+    display: none;
+    max-width: 22ch;
+    margin-right: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    color: var(--wx-ink-soft);
+}
+
+.site-nav a {
+    padding: 12px 10px;
+    text-decoration: none;
+}
+
+.site-nav a[aria-current="page"] {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+}
+
+.site-nav .site-nav__logout {
+    color: var(--wx-ink-soft);
+}
+
+.site-main {
+    flex: 1;
+    width: 100%;
+    max-width: var(--wx-content-width);
+    margin-inline: auto;
+    padding: 40px var(--wx-gutter);
+}
+
+.site-footer__inner {
+    padding-block: 16px;
+    font-size: 14px;
+}
+
+.site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.cookie-banner {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 1030;
+    background: #fff;
+    border-top: 1px solid var(--wx-ink);
+}
+
+.cookie-banner__text {
+    margin: 0;
+    flex: 1 1 200px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+@media (min-width: 576px) {
+    .site-nav__user {
+        display: block;
+    }
+}
+
+@media (min-width: 900px) {
+    .site-nav__user {
+        max-width: 40ch;
+    }
+
+    .site-logo__name--wide {
+        display: inline;
+    }
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+    --bs-btn-padding-x: 18px;
+    --bs-btn-font-size: 16px;
+    --bs-btn-font-weight: 500;
+    --bs-btn-color: var(--wx-ink);
+    --bs-btn-border-color: var(--wx-ink);
+    --bs-btn-hover-color: var(--wx-ink);
+    --bs-btn-hover-border-color: var(--wx-ink);
+    --bs-btn-active-color: var(--wx-ink);
+    --bs-btn-active-border-color: var(--wx-ink);
+    --bs-btn-focus-box-shadow: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--wx-control-height);
+    text-decoration: none;
+}
+
+.btn-lg {
+    --bs-btn-font-size: 16px;
+    --bs-btn-padding-y: 0.375rem;
+}
+
+/* Main action: green fill */
+.btn-primary {
+    --bs-btn-bg: var(--wx-accent);
+    --bs-btn-hover-bg: var(--wx-accent-hover);
+    --bs-btn-active-bg: var(--wx-accent-hover);
+    --bs-btn-disabled-color: var(--wx-ink);
+    --bs-btn-disabled-bg: var(--wx-accent);
+    --bs-btn-disabled-border-color: var(--wx-ink);
+    font-weight: 700;
+}
+
+/* Secondary actions: white with a black outline */
+.btn-outline-primary,
+.btn-outline-secondary {
+    --bs-btn-bg: #fff;
+    --bs-btn-hover-bg: #F0F0F0;
+    --bs-btn-active-bg: #E4E4E4;
+}
+
+/* ---------- Forms ---------- */
+
+/* Forms: full width on phones, a readable column on bigger screens */
+main form {
+    max-width: 25rem;
+    margin-inline: auto;
+}
+
+main form label,
+.form-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.form-control {
+    min-height: var(--wx-control-height);
+    padding-inline: 14px;
+    font-size: 16px;
+    border-color: var(--wx-ink);
+}
+
+.form-control:focus {
+    border-color: var(--wx-ink);
+    box-shadow: 0 0 0 3px var(--wx-accent);
+}
+
+.form-control.is-invalid,
+.was-validated .form-control:invalid {
+    border-color: var(--wx-error);
+    background-image: none;
+    padding-right: 14px;
+}
+
+.invalid-feedback {
+    color: var(--wx-error-text);
+    font-size: 15px;
+}
+
+main form > .form-control {
+    margin-bottom: 18px;
+}
+
+main form .form-check label {
+    display: inline;
+    font-weight: 400;
+}
+
+.form-check-input {
+    border-color: var(--wx-ink);
+}
+
+.form-check-input:checked {
+    background-color: var(--wx-ink);
+    border-color: var(--wx-ink);
+}
+
+.form-check-input:focus {
+    border-color: var(--wx-ink);
+    box-shadow: 0 0 0 3px var(--wx-accent);
+}
+
+/* Big, easy-to-tap buttons stacked in forms */
+main form .btn {
+    width: 100%;
+    margin-top: 8px;
+}
+
+/* ---------- Alerts (flash messages, form errors) ---------- */
+
+.alert {
+    --bs-alert-padding-x: 16px;
+    --bs-alert-padding-y: 14px;
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.alert-success {
+    --bs-alert-color: var(--wx-ink);
+    --bs-alert-bg: var(--wx-success-bg);
+    --bs-alert-border-color: var(--wx-ink);
+}
+
+.alert-danger {
+    --bs-alert-color: var(--wx-error-text);
+    --bs-alert-bg: var(--wx-error-bg);
+    --bs-alert-border-color: var(--wx-error);
+}
+
+/* ---------- Interaction feedback ---------- */
+
+.btn,
+a {
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+a:hover {
+    text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+    outline: 3px solid var(--wx-ink);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
+
+/* ---------- Reset password: info page has no form, keep the same column ---------- */
+
+.reset-password {
+    max-width: 25rem;
+    margin-inline: auto;
 }

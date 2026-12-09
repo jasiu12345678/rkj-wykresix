@@ -1,0 +1,9 @@
+<p>Cześć!</p>
+
+<p>Ktoś poprosił o reset hasła do Twojego konta w Wykresix. Aby ustawić nowe hasło, otwórz link:</p>
+
+<p><a href="{{ url('app_reset_password', {token: resetToken.token}) }}">{{ url('app_reset_password', {token: resetToken.token}) }}</a></p>
+
+<p>Link działa tylko raz i wygasa za {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.</p>
+
+<p>Jeśli to nie Ty, zignoruj tę wiadomość. Hasło się nie zmieni.</p>

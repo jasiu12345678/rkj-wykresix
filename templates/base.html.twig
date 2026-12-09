@@ -21,27 +21,49 @@
     </head>
     <body>
         {% block header %}
-        <header class="container py-2">
-            <a href="{{ path('app_home') }}" class="small fw-semibold text-body text-decoration-none">Wykresix</a>
+        <header class="site-header">
+            <nav class="site-header__inner" aria-label="Nawigacja">
+                {% if is_granted('IS_AUTHENTICATED') %}
+                    {% set route = app.request.attributes.get('_route') %}
+                    <a href="{{ path('app_home') }}" class="site-logo" aria-label="Wykresix — strona główna">
+                        <span class="site-logo__mark" aria-hidden="true">wx</span><span class="site-logo__name--wide">Wykresix</span>
+                    </a>
+                    <div class="site-nav">
+                        <span class="site-nav__user">Zalogowano jako: <strong>{{ app.user.userIdentifier }}</strong></span>
+                        <a href="{{ path('app_sheet') }}" {% if route in ['app_sheet', 'app_sheet_new'] %}aria-current="page"{% endif %}>Skoroszyty</a>
+                        <a href="{{ path('app_sheet_account') }}" {% if route == 'app_sheet_account' %}aria-current="page"{% endif %}>Konto</a>
+                        <a href="{{ path('app_logout') }}" class="site-nav__logout" data-turbo-prefetch="false">Wyloguj</a>
+                    </div>
+                {% else %}
+                    <a href="{{ path('app_home') }}" class="site-logo">
+                        <span class="site-logo__mark" aria-hidden="true">wx</span>Wykresix
+                    </a>
+                {% endif %}
+            </nav>
         </header>
         {% endblock %}
 
-        <main class="container py-4">
+        <main class="site-main">
             {% block body %}{% endblock %}
         </main>
 
-        <footer class="border-top mt-5 py-3 small text-center">
-            <a href="{{ path('app_privacy') }}" class="me-3">Polityka prywatności</a>
-            Wsparcie: <a href="mailto:{{ support_email }}">{{ support_email }}</a>
+        <footer class="site-footer">
+            <div class="site-footer__inner">
+                <span>© {{ 'now'|date('Y') }} Wykresix</span>
+                <div class="site-footer__links">
+                    <a href="{{ path('app_privacy') }}">Polityka prywatności</a>
+                    <a href="mailto:{{ support_email }}">{{ support_email }}</a>
+                </div>
+            </div>
         </footer>
 
         {# FR-03: cookie banner on every page until accepted #}
-        <div class="position-fixed bottom-0 start-0 end-0 bg-light border-top p-3" data-controller="cookie-consent" hidden>
-            <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
-                <span>
+        <div class="cookie-banner" role="region" aria-label="Ciasteczka" data-controller="cookie-consent" hidden>
+            <div class="cookie-banner__inner">
+                <p class="cookie-banner__text">
                     Używamy tylko niezbędnych ciasteczek, aby utrzymać sesję logowania.
                     Szczegóły w <a href="{{ path('app_privacy') }}">polityce prywatności</a>.
-                </span>
+                </p>
                 <button type="button" class="btn btn-primary" data-action="cookie-consent#accept">Akceptuję</button>
             </div>
         </div>

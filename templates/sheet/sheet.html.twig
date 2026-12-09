@@ -1,18 +1,3 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}WykresiX{% endblock %}
-
-{% block header %}
-    <header>
-        <!-- Tu beda nazwy wykresow -->
-        <a href="{{ path('app_sheet') }}" class="logo">
-            WykresiX
-        </a>
-
-        <nav class="header-nav">
-            <a href="{{ path('app_sheet') }}">Skoroszyty</a>
-            <a href="{{ path('app_sheet_account') }}">Konto</a>
-            <a href="{{ path('app_logout') }}" data-turbo-prefetch="false">Wyloguj</a>
-        </nav>
-    </header>
-{% endblock %}

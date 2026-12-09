@@ -59,12 +59,33 @@ Wymagania: PHP 8.4, Composer, Symfony CLI i działający serwer MySQL.
 
 | Adres | Strona |
 |-------|--------|
-| `/` | Logowanie |
+| `/` | Strona główna |
+| `/login` | Logowanie |
 | `/register` | Rejestracja |
 | `/privacy` | Polityka prywatności |
 | `/sheet` | Skoroszyty (wymaga zalogowania) |
-| `/sheet/new` | Nowy skoroszyt |
+| `/sheet/new` | Nowy skoroszyt (wymaga zalogowania) |
+| `/sheet/account` | Konto (wymaga zalogowania) |
 | `/logout` | Wylogowanie |
+
+## Testy
+
+Pierwszy raz utwórz bazę testową:
+
+```bash
+php bin/console doctrine:database:create --env=test
+php bin/console doctrine:migrations:migrate --env=test -n
+```
+
+Uruchamianie: `php bin/phpunit`
+
+- Testy są w `tests/Controller/`, każdy to zapytanie HTTP (`WebTestCase`).
+- Zalogowany użytkownik w teście: `use CreatesUser;`, potem `$client->loginUser($this->createUser());`.
+- Nowa strona: dopisz jej adres do `AccessControlTest` (publiczna albo chroniona).
+
+## Wygląd stron (CSS)
+
+Zanim zrobisz nową stronę, przeczytaj [assets/styles/README.md](assets/styles/README.md): jakich klas Bootstrapa używać i gdzie pisać własny CSS.
 
 ## Rozwiązywanie problemów
 

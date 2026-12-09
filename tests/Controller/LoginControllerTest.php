@@ -3,6 +3,7 @@
 namespace App\Tests\Controller;
 
 use App\Tests\CreatesUser;
+use App\Repository\UserRepository;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -15,6 +16,8 @@ class LoginControllerTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = static::createClient();
+        // failed-login counters (NFR-10) live in the cache; start every test from zero
+        static::getContainer()->get('cache.rate_limiter')->clear();
     }
 
     public function testUserCanLogIn(): void
@@ -24,6 +27,33 @@ class LoginControllerTest extends WebTestCase
         $this->logIn('jan@example.com', 'tajnehaslo123');
 
         self::assertResponseRedirects('/sheet');
+    }
+
+    public function testLoginRemembersLastLoginDate(): void
+    {
+        $user = $this->createUser('jan@example.com', 'tajnehaslo123');
+        self::assertNull($user->getLastLoginAt());
+
+        $this->logIn('jan@example.com', 'tajnehaslo123');
+
+        $user = static::getContainer()->get(UserRepository::class)->findOneBy(['email' => 'jan@example.com']);
+        self::assertNotNull($user->getLastLoginAt());
+    }
+
+    public function testAccountIsBlockedAfterFiveFailedLogins(): void
+    {
+        $this->createUser('jan@example.com', 'tajnehaslo123');
+
+        for ($i = 0; $i < 5; ++$i) {
+            $this->logIn('jan@example.com', 'zlehaslo123');
+        }
+
+        // even the right password is refused while blocked
+        $this->logIn('jan@example.com', 'tajnehaslo123');
+
+        self::assertResponseRedirects('/login');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.alert-danger', 'Zbyt wiele nieudanych prób logowania');
     }
 
     public function testWrongPasswordShowsError(): void

@@ -416,3 +416,10 @@ a:hover {
         transition: none !important;
     }
 }
+
+/* ---------- Reset password: info page has no form, keep the same column ---------- */
+
+.reset-password {
+    max-width: 25rem;
+    margin-inline: auto;
+}

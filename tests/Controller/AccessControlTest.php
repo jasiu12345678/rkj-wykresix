@@ -16,6 +16,7 @@ class AccessControlTest extends WebTestCase
         yield 'login' => ['/login'];
         yield 'register' => ['/register'];
         yield 'privacy' => ['/privacy'];
+        yield 'reset password' => ['/reset-password'];
     }
 
     public static function protectedPages(): iterable

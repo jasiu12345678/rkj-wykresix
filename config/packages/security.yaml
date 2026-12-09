@@ -27,6 +27,10 @@ security:
                 path: app_logout
                 # FR-08: back to the home page after logout
                 target: app_home
+            # NFR-10: after 5 failed logins (same e-mail + IP) the account is blocked for 15 minutes
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
 
             # Activate different ways to authenticate:
             # https://symfony.com/doc/current/security.html#the-firewall
@@ -44,6 +48,7 @@ security:
         - { path: ^/register$, roles: PUBLIC_ACCESS }
         - { path: ^/privacy$, roles: PUBLIC_ACCESS }
         - { path: ^/logout$, roles: PUBLIC_ACCESS }
+        - { path: ^/reset-password, roles: PUBLIC_ACCESS }
         # Everything else requires login; guests are redirected to the login page (FR-04)
         - { path: ^/, roles: ROLE_USER }
 

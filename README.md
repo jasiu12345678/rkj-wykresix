@@ -14,48 +14,66 @@ Aplikacja tylko zapisuje i pokazuje dane. Nie interpretuje pomiarów i nie daje 
 
 ## Uruchomienie
 
-Wymagania: PHP 8.4, Composer, Symfony CLI i działający serwer MySQL.
+Potrzebujesz: PHP 8.4, Composer, [Symfony CLI](https://symfony.com/download) i MySQL 8 (np. z XAMPP, MAMP albo Dockera). Przed startem włącz MySQL.
 
-1. Pobierz kod i zainstaluj zależności:
+Wszystkie komendy wpisuj w terminalu, w katalogu projektu.
 
-   ```bash
-   git pull origin main
-   composer install
-   ```
+### 1. Pobierz projekt
 
-2. Utwórz plik `.env.local` w katalogu projektu i wpisz dane swojej bazy.
+```bash
+git clone https://github.com/jasiu12345678/rkj-wykresix.git
+cd rkj-wykresix
+composer install
+```
 
-   ```
-   DATABASE_URL="mysql://root:@127.0.0.1:3306/wykresix?serverVersion=8.4.3&charset=utf8mb4"
-   ```
+Masz już projekt? Zamiast `git clone` zrób `git pull origin main`, a potem `composer install`.
 
-3. Utwórz bazę i tabele:
+### 2. Utwórz plik `.env.local`
 
-   ```bash
-   php bin/console doctrine:database:create --if-not-exists
-   php bin/console doctrine:migrations:migrate
-   ```
+W głównym katalogu projektu utwórz plik `.env.local` i wklej:
 
-4. (Opcjonalnie) Maile, np. reset hasła. Bez tego maile nigdzie nie wychodzą, ale widać je w `/_profiler`, zakładka E-mails.
-   - Poproś o zaproszenie do skrzynki Mailtrap Sandbox projektu i zaloguj się.
-   - W Mailtrap: Sandboxes → skrzynka projektu → Integration → SMTP, skopiuj login i hasło.
-   - Dopisz do `.env.local`:
+```
+DATABASE_URL="mysql://root:@127.0.0.1:3306/wykresix?serverVersion=8.4.3&charset=utf8mb4"
+MAILER_DSN=smtp://LOGIN:HASLO@sandbox.smtp.mailtrap.io:2525
+DEFAULT_URI=http://127.0.0.1:8000
+```
 
-     ```
-     MAILER_DSN=smtp://LOGIN:HASLO@sandbox.smtp.mailtrap.io:2525
-     ```
+- `DATABASE_URL`: dane do Twojej bazy. Format: `mysql://UŻYTKOWNIK:HASŁO@127.0.0.1:3306/wykresix?...`. Jeśli root nie ma hasła, zostaw jak jest.
+- `MAILER_DSN`: skrzynka testowa na maile (np. reset hasła). Poproś o zaproszenie do Mailtrap Sandbox projektu. Potem w Mailtrap wejdź w Sandboxes → skrzynka projektu → Integration → SMTP i wpisz w miejsce `LOGIN` i `HASLO` dane stamtąd.
+- `DEFAULT_URI`: adres aplikacji, używany w linkach w mailach. Zmień, jeśli serwer działa na innym porcie (np. `http://127.0.0.1:8001`).
 
-   - Sprawdź: `php bin/console mailer:test test@example.com`. Mail pojawi się w Mailtrap.
+Hasła wpisuj tylko do `.env.local`, nigdy do `.env`. Plik `.env` trafia do repo, a `.env.local` nie.
 
-   Maile z Mailtrap Sandbox nie trafiają do prawdziwych ludzi, więc w aplikacji możesz używać zmyślonych adresów. Danych z Mailtrap nie wpisuj do `.env`, bo ten plik idzie do repo.
+### 3. Utwórz bazę i tabele
 
-5. Uruchom serwer:
+```bash
+php bin/console doctrine:database:create --if-not-exists
+php bin/console doctrine:migrations:migrate -n
+```
 
-   ```bash
-   symfony serve -d
-   ```
+Po każdym `git pull` uruchom ponownie `php bin/console doctrine:migrations:migrate -n`. Jeśli ktoś dodał nowe tabele, ta komenda je utworzy.
 
-   Aplikacja będzie dostępna pod adresem http://127.0.0.1:8000. Serwer zatrzymasz poleceniem `symfony server:stop`.
+### 4. Uruchom aplikację
+
+```bash
+symfony serve -d
+```
+
+Aplikacja działa pod adresem http://127.0.0.1:8000. Zatrzymasz ją komendą `symfony server:stop`.
+
+### 5. Uruchom workera (w drugim terminalu)
+
+```bash
+php bin/console messenger:consume async scheduler_default -vv
+```
+
+Worker wysyła maile i raz dziennie usuwa nieaktywne konta. Bez niego **żaden mail nie wyjdzie**, bo aplikacja tylko odkłada maile do kolejki w bazie, a wysyła je dopiero worker. Terminal z workerem zostaw otwarty. Po zmianie `.env.local` zatrzymaj workera (Ctrl+C) i uruchom go jeszcze raz.
+
+### 6. Sprawdź, czy działa
+
+1. Wejdź na http://127.0.0.1:8000/register i załóż konto. Możesz podać zmyślony adres, bo maile z Mailtrap Sandbox nie trafiają do prawdziwych ludzi.
+2. Wyloguj się, na stronie logowania wybierz reset hasła i podaj adres konta.
+3. Mail z linkiem pojawi się w Mailtrap. Kliknij link i ustaw nowe hasło.
 
 ## Jak korzystać
 
@@ -123,4 +141,7 @@ Zanim zrobisz nową stronę, przeczytaj [assets/styles/README.md](assets/styles/
 
 - Zamiast logowania widać stronę „Welcome to Symfony”: masz stary kod, wykonaj `git pull origin main`.
 - Błąd połączenia z bazą: sprawdź `DATABASE_URL` w `.env.local` i czy MySQL działa.
+- `Table '...' doesn't exist`: brakuje tabel z nowych migracji. Uruchom `php bin/console doctrine:migrations:migrate -n`.
+- Mail nie dochodzi do Mailtrap: sprawdź, czy worker z kroku 5 działa i czy reset robisz dla adresu, który ma konto. Dla nieistniejącego adresu aplikacja celowo nic nie wysyła, ale i tak pokazuje „sprawdź skrzynkę”.
+- Link w mailu prowadzi na `http://localhost/...` i nie działa: ustaw `DEFAULT_URI` w `.env.local` (krok 2) i zrestartuj workera.
 - „Zbyt wiele nieudanych prób logowania”: po 5 złych hasłach konto jest blokowane na 15 minut. Lokalnie odblokujesz je komendą `php bin/console cache:pool:clear cache.rate_limiter`.

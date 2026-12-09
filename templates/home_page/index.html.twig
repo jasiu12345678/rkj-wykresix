@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Wykresix{% endblock %}
+
+{% block body %}
+<div class="text-center">
+    <h1>Twoje postępy, czarno na białym</h1>
+    <p class="lead">Waga, obwód bicepsa, liczba pompek. Co tylko zechcesz śledzić.</p>
+    <img src="{{ asset('images/wykres_example.png') }}"
+         alt="Przykładowy wykres pomiarów"
+         class="img-fluid my-4">
+
+    {% if is_granted('IS_AUTHENTICATED') %}
+        <div class="d-flex flex-column gap-2">
+            <a href="{{ path('app_sheet') }}" class="btn btn-primary">skoroszyty</a>
+            <a href="{{ path('app_sheet_account') }}" class="btn btn-outline-primary">konto</a>
+            <a href="{{ path('app_logout') }}" data-turbo-prefetch="false" class="btn btn-outline-secondary">wyloguj</a>
+        </div>
+    {% else %}
+        <div class="d-flex flex-column gap-2">
+            <a href="{{ path('app_login') }}" class="btn btn-primary">Zaloguj się</a>
+            <a href="{{ path('app_register') }}" class="btn btn-outline-primary">Załóż konto</a>
+        </div>
+    {% endif %}
+    <p class="small text-muted">
+        Wykresix tylko zapisuje i pokazuje pomiary. Nie interpretuje ich i nie daje porad zdrowotnych ani treningowych.
+    </p>
+</div>
+{% endblock %}

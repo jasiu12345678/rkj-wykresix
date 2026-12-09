@@ -6,7 +6,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class PrivacyTest extends WebTestCase
 {
-    public function testLoginPageShowsCookieBannerLinkingToPrivacyPolicy(): void
+    public function testCookieBannerLinksToPrivacyPolicy(): void
     {
         $client = static::createClient();
         $crawler = $client->request('GET', '/');
@@ -22,7 +22,7 @@ class PrivacyTest extends WebTestCase
         self::assertSelectorTextContains('h1', 'Polityka prywatności');
     }
 
-    public function testFooterLinksToPrivacyPolicyAndSupportEmail(): void
+    public function testFooterHasPrivacyAndSupportLinks(): void
     {
         $client = static::createClient();
         $crawler = $client->request('GET', '/');
@@ -33,17 +33,17 @@ class PrivacyTest extends WebTestCase
         self::assertCount(1, $footer->filter('a[href^="mailto:"]'));
     }
 
-    public function testCookieBannerIsOnEveryPublicPage(): void
+    public function testCookieBannerOnEveryPublicPage(): void
     {
         $client = static::createClient();
 
-        foreach (['/', '/register', '/privacy'] as $url) {
+        foreach (['/', '/login', '/register', '/privacy'] as $url) {
             $crawler = $client->request('GET', $url);
             self::assertCount(1, $crawler->filter('[data-controller="cookie-consent"]'), $url);
         }
     }
 
-    public function testPagesAreMobileReady(): void
+    public function testWorksOnMobile(): void
     {
         $client = static::createClient();
         $crawler = $client->request('GET', '/');

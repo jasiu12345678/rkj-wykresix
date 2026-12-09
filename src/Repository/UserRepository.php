@@ -33,6 +33,22 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $this->getEntityManager()->flush();
     }
 
+    /**
+     * Accounts nobody logged into since $cutoff; never-used accounts count from their creation date.
+     *
+     * @return User[]
+     */
+    public function findInactiveSince(\DateTimeImmutable $cutoff): array
+    {
+        return $this->createQueryBuilder('u')
+            ->where('u.lastLoginAt < :cutoff')
+            ->orWhere('u.lastLoginAt IS NULL AND u.createdAt < :cutoff')
+            ->setParameter('cutoff', $cutoff)
+            ->orderBy('u.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
 //    /**
 //     * @return User[] Returns an array of User objects
 //     */

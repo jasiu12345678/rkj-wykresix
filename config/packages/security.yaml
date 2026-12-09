@@ -25,8 +25,12 @@ security:
                 default_target_path: /sheet
             logout:
                 path: app_logout
-                # where to redirect after logout
-                # target: app_any_route
+                # FR-08: back to the home page after logout
+                target: app_home
+            # NFR-10: after 5 failed logins (same e-mail + IP) the account is blocked for 15 minutes
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
 
             # Activate different ways to authenticate:
             # https://symfony.com/doc/current/security.html#the-firewall
@@ -38,11 +42,13 @@ security:
     access_control:
         # - { path: ^/admin, roles: ROLE_ADMIN }
         # - { path: ^/profile, roles: ROLE_USER }
-        # Public pages (FR-01..FR-03, FR-06): home/login, registration, privacy policy, logout
+        # Public pages (FR-01..FR-03, FR-06, FR-07): home, login, registration, privacy policy, logout
         - { path: ^/$, roles: PUBLIC_ACCESS }
+        - { path: ^/login$, roles: PUBLIC_ACCESS }
         - { path: ^/register$, roles: PUBLIC_ACCESS }
         - { path: ^/privacy$, roles: PUBLIC_ACCESS }
         - { path: ^/logout$, roles: PUBLIC_ACCESS }
+        - { path: ^/reset-password, roles: PUBLIC_ACCESS }
         # Everything else requires login; guests are redirected to the login page (FR-04)
         - { path: ^/, roles: ROLE_USER }
 

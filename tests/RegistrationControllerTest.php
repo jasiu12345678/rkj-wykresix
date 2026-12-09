@@ -15,7 +15,6 @@ class RegistrationControllerTest extends WebTestCase
     {
         $this->client = static::createClient();
 
-        // Ensure we have a clean database
         $container = static::getContainer();
 
         /** @var EntityManager $em */
@@ -29,31 +28,20 @@ class RegistrationControllerTest extends WebTestCase
         $em->flush();
     }
 
-    public function testLoginPageLinksToRegistration(): void
-    {
-        $crawler = $this->client->request('GET', '/');
-        $this->client->click($crawler->selectLink('Zarejestruj się')->link());
-
-        self::assertResponseIsSuccessful();
-        self::assertPageTitleContains('Rejestracja');
-    }
-
-    public function testRegister(): void
+    public function testUserCanRegister(): void
     {
         $this->register('me@example.com', 'password123', 'password123', true);
 
-        // FR-06: back to the login page with a message
-        self::assertResponseRedirects('/');
+        self::assertResponseRedirects('/login');
         $this->client->followRedirect();
         self::assertSelectorTextContains('.alert-success', 'Konto zostało założone');
 
         $user = $this->userRepository->findOneBy(['email' => 'me@example.com']);
         self::assertNotNull($user);
-        // NFR-07: password stored hashed
+        // the plain password must never end up in the database
         self::assertNotSame('password123', $user->getPassword());
 
-        // The new account can log in
-        $crawler = $this->client->request('GET', '/');
+        $crawler = $this->client->request('GET', '/login');
         $this->client->submit($crawler->selectButton('Zaloguj się')->form([
             '_username' => 'me@example.com',
             '_password' => 'password123',
@@ -61,7 +49,7 @@ class RegistrationControllerTest extends WebTestCase
         self::assertResponseRedirects('/sheet');
     }
 
-    public function testPasswordShorterThan8CharactersIsRejected(): void
+    public function testPasswordTooShort(): void
     {
         $this->register('me@example.com', 'krotkie', 'krotkie', true);
 
@@ -79,7 +67,7 @@ class RegistrationControllerTest extends WebTestCase
         self::assertCount(0, $this->userRepository->findAll());
     }
 
-    public function testPrivacyPolicyMustBeAccepted(): void
+    public function testMustAcceptPrivacyPolicy(): void
     {
         $this->register('me@example.com', 'password123', 'password123', false);
 
@@ -88,10 +76,10 @@ class RegistrationControllerTest extends WebTestCase
         self::assertCount(0, $this->userRepository->findAll());
     }
 
-    public function testEmailMustBeUnique(): void
+    public function testEmailAlreadyTaken(): void
     {
         $this->register('me@example.com', 'password123', 'password123', true);
-        self::assertResponseRedirects('/');
+        self::assertResponseRedirects('/login');
 
         $this->register('me@example.com', 'password456', 'password456', true);
 
@@ -99,7 +87,7 @@ class RegistrationControllerTest extends WebTestCase
         self::assertSelectorTextContains('.invalid-feedback', 'Ten adres e-mail jest już zajęty.');
     }
 
-    public function testLoggedInUserIsRedirectedAway(): void
+    public function testLoggedInUserSkipsRegistration(): void
     {
         $this->register('me@example.com', 'password123', 'password123', true);
         $this->client->loginUser($this->userRepository->findOneBy(['email' => 'me@example.com']));

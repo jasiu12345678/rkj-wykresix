@@ -2,35 +2,31 @@
 
 namespace App\Tests\Controller;
 
+use App\Tests\CreatesUser;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-/**
- * FR-04: guests can only open public pages; every other page redirects to the login page.
- */
 class AccessControlTest extends WebTestCase
 {
-    /**
-     * @return iterable<string, array{string}>
-     */
+    use CreatesUser;
+
     public static function publicPages(): iterable
     {
-        yield 'login' => ['/'];
+        yield 'home' => ['/'];
+        yield 'login' => ['/login'];
         yield 'register' => ['/register'];
         yield 'privacy' => ['/privacy'];
     }
 
-    /**
-     * @return iterable<string, array{string}>
-     */
     public static function protectedPages(): iterable
     {
         yield 'sheet' => ['/sheet'];
         yield 'new sheet' => ['/sheet/new'];
+        yield 'account' => ['/sheet/account'];
     }
 
     #[DataProvider('publicPages')]
-    public function testGuestCanOpenPublicPage(string $url): void
+    public function testGuestCanOpen(string $url): void
     {
         $client = static::createClient();
         $client->request('GET', $url);
@@ -39,11 +35,22 @@ class AccessControlTest extends WebTestCase
     }
 
     #[DataProvider('protectedPages')]
-    public function testGuestIsRedirectedToLogin(string $url): void
+    public function testGuestMustLogInFirst(string $url): void
     {
         $client = static::createClient();
         $client->request('GET', $url);
 
-        self::assertResponseRedirects('http://localhost/');
+        self::assertResponseRedirects('http://localhost/login');
+    }
+
+    #[DataProvider('protectedPages')]
+    public function testLoggedInUserCanOpen(string $url): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUser());
+
+        $client->request('GET', $url);
+
+        self::assertResponseIsSuccessful();
     }
 }

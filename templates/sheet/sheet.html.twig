@@ -1,47 +1,18 @@
-<!DOCTYPE html>
-<html lang="pl">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}WykresiX{% endblock %}</title>
-    </head>
-    <body>
-        <style>
-            body {
-                display: flex;
-                flex-direction: column;
-                min-height: 95vh;
-            }
-            main {
-                flex: 1;
-            }
-        </style>
-        <header>
-            <!-- Tu beda nazwy wykresow -->
-            <a href="{{ path('app_sheet') }}" class="logo">
-                WykresiX
-            </a>
+{% extends 'base.html.twig' %}
 
-            <nav class="header-nav">
-                <a href="{{ path('app_sheet') }}">Skoroszyty</a>
-                <a href="{{ path('app_sheet_account') }}">Konto</a>
-                <a href="{{ path('app_logout') }}">Wyloguj</a>
-            </nav>
-        </header>
+{% block title %}WykresiX{% endblock %}
 
-        <main>
-            {% block body %}{% endblock %}
-        </main>
-        
-        <footer>
-            <!-- Tu stopka jak od matiego na glownym ekranie czyli mailto i tam jakies sranie w banie typu polityki prywatnosci xd -->
-            <div>
-                &copy; WykresiX, Aplikacje internetowe 2026/2027, ZUT WI
-            </div>
-            
-            <a href="{{ path('app_privacy') }}">Nota prywatności</a>
-            Wsparcie: <a href="mailto:{{ support_email }}">{{ support_email }}</a>
+{% block header %}
+    <header>
+        <!-- Tu beda nazwy wykresow -->
+        <a href="{{ path('app_sheet') }}" class="logo">
+            WykresiX
+        </a>
 
-        </footer>
-    </body>
-</html>
+        <nav class="header-nav">
+            <a href="{{ path('app_sheet') }}">Skoroszyty</a>
+            <a href="{{ path('app_sheet_account') }}">Konto</a>
+            <a href="{{ path('app_logout') }}" data-turbo-prefetch="false">Wyloguj</a>
+        </nav>
+    </header>
+{% endblock %}

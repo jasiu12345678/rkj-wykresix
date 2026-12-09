@@ -14,11 +14,10 @@
 
         {% if app.user %}
             <div class="mb-3">
-                Jesteś zalogowany jako: {{ app.user.userIdentifier }}, <a href="{{ logout_path() }}">Wyloguj się</a>
+                Jesteś zalogowany jako: {{ app.user.userIdentifier }}, <a href="{{ logout_path() }}" data-turbo-prefetch="false">Wyloguj się</a>
             </div>
         {% endif %}
 
-        <h1 class="h3 mb-3 font-weight-normal">Witamy w wykresix!</h1>
         <label for="username">e-mail</label>
         <input type="email" value="{{ last_username }}" name="_username" id="username" class="form-control" autocomplete="email" required autofocus>
         <label for="password">hasło</label>

@@ -27,9 +27,19 @@ class MeasurementController extends AbstractController
             ['measuredAt' => 'DESC', 'id' => 'DESC']
         );
 
+        $chartPoints = array_map(
+            static fn (Measurement $measurement): array => [
+                'date' => $measurement->getMeasuredAt()?->format('Y-m-d'),
+                'value' => (float) $measurement->getValue(),
+                'note' => $measurement->getNote(),
+            ],
+            array_reverse($measurements)
+        );
+
         return $this->render('measurement/show.html.twig', [
             'workbook' => $workbook,
             'measurements' => $measurements,
+            'chartPoints' => $chartPoints,
         ]);
     }
 

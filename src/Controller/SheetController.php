@@ -2,7 +2,9 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
 use App\Entity\Workbook;
+use App\Form\AccountPasswordType;
 use App\Form\WorkbookType;
 use App\Repository\WorkbookRepository;
 use App\Security\Voter\WorkbookVoter;
@@ -10,7 +12,9 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -113,11 +117,28 @@ final class SheetController extends AbstractController
         return $this->redirectToRoute('app_sheet');
     }
 
-    #[Route('/sheet/account', name: 'app_sheet_account', methods: ['GET'])]
-    public function account(): Response
-    {
+    // FR-10: change password, FR-11: how to delete the account
+    #[Route('/sheet/account', name: 'app_sheet_account', methods: ['GET', 'POST'])]
+    public function account(
+        #[CurrentUser] User $user,
+        Request $request,
+        UserPasswordHasherInterface $passwordHasher,
+        EntityManagerInterface $entityManager,
+    ): Response {
+        $form = $this->createForm(AccountPasswordType::class);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $user->setPassword($passwordHasher->hashPassword($user, $form->get('plainPassword')->getData()));
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Hasło zostało zmienione.');
+
+            return $this->redirectToRoute('app_sheet_account');
+        }
+
         return $this->render('sheet/account.html.twig', [
-            'controller_name' => 'SheetController',
+            'form' => $form,
         ]);
     }
 }

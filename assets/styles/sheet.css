@@ -52,3 +52,40 @@
     gap: 8px;
     margin-bottom: 12px;
 }
+
+/* ---------- Account ---------- */
+
+.sheet-account {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.sheet-account h1 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.sheet-account__mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    font-size: 24px;
+    font-weight: 700;
+    background: var(--wx-accent);
+    border: 1px solid var(--wx-ink);
+}
+
+.sheet-account__email {
+    color: var(--wx-ink-soft);
+    overflow-wrap: anywhere;
+}
+
+.sheet-account__delete {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--wx-line);
+}

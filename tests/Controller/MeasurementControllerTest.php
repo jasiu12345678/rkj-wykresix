@@ -6,6 +6,7 @@ use App\Entity\Measurement;
 use App\Entity\Workbook;
 use App\Tests\CreatesUser;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class MeasurementControllerTest extends WebTestCase
@@ -30,19 +31,15 @@ final class MeasurementControllerTest extends WebTestCase
         $em->persist($workbook);
         $em->flush();
 
-        // 1. Відкриваємо сторінку зошита і беремо CSRF-токен форми додавання
+        // 1. Відкриваємо сторінку зошита
         $crawler = $client->request('GET', '/sheet/' . $workbook->getId());
         self::assertResponseIsSuccessful();
 
-        $token = $crawler->filter('form[action$="/measurement/new"] input[name="_token"]')->attr('value');
-        self::assertNotEmpty($token);
-
         // 2. Додаємо вимірювання
-        $client->request('POST', '/sheet/' . $workbook->getId() . '/measurement/new', [
-            '_token' => $token,
-            'value' => '75,50',
-            'measured_at' => '2026-12-09',
-            'note' => 'testowy pomiar',
+        $client->submitForm('Dodaj pomiar', [
+            'measurement[value]' => '75,50',
+            'measurement[measuredAt]' => '2026-12-09',
+            'measurement[note]' => 'testowy pomiar',
         ]);
 
         self::assertResponseRedirects('/sheet/' . $workbook->getId());
@@ -59,17 +56,13 @@ final class MeasurementControllerTest extends WebTestCase
         $measurementId = $measurement->getId();
 
         // 3. Редагуємо вимірювання
-        $editCrawler = $client->request('GET', '/measurement/' . $measurementId . '/edit');
+        $client->request('GET', '/measurement/' . $measurementId . '/edit');
         self::assertResponseIsSuccessful();
 
-        $editToken = $editCrawler->filter('form input[name="_token"]')->attr('value');
-        self::assertNotEmpty($editToken);
-
-        $client->request('POST', '/measurement/' . $measurementId . '/edit', [
-            '_token' => $editToken,
-            'value' => '74.20',
-            'measured_at' => '2026-12-10',
-            'note' => 'zaktualizowany pomiar',
+        $client->submitForm('Zapisz zmiany', [
+            'measurement[value]' => '74.20',
+            'measurement[measuredAt]' => '2026-12-10',
+            'measurement[note]' => 'zaktualizowany pomiar',
         ]);
 
         self::assertResponseRedirects('/sheet/' . $workbook->getId());
@@ -128,5 +121,90 @@ final class MeasurementControllerTest extends WebTestCase
             '_token' => 'any-token',
         ]);
         self::assertResponseStatusCodeSame(403);
+    }
+
+    public static function invalidData(): iterable
+    {
+        $tomorrow = (new \DateTimeImmutable('tomorrow', new \DateTimeZone('Europe/Warsaw')))->format('Y-m-d');
+
+        yield 'future date' => ['measuredAt', $tomorrow, 'Data pomiaru nie może być z przyszłości.'];
+        yield 'date that does not exist' => ['measuredAt', '2026-02-31', 'Podaj poprawną datę.'];
+        yield 'empty date' => ['measuredAt', '', 'Podaj datę pomiaru.'];
+        yield 'not a number' => ['value', 'abc', 'Wartość pomiaru musi być liczbą.'];
+        yield 'empty value' => ['value', '', 'Ta wartość nie powinna być pusta.'];
+        yield 'too many decimals' => ['value', '1,239', 'Podaj najwyżej 2 miejsca po przecinku.'];
+        yield 'too big for the column' => ['value', '99999999999', 'Wartość musi być liczbą od'];
+        yield 'note too long' => ['note', str_repeat('a', 256), '255'];
+    }
+
+    #[DataProvider('invalidData')]
+    public function testInvalidDataShowsErrorAndIsNotSaved(string $field, string $value, string $message): void
+    {
+        $client = static::createClient();
+        $user = $this->createUser();
+        $client->loginUser($user);
+
+        /** @var EntityManagerInterface $em */
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $workbook = (new Workbook())->setTitle('Waga')->setOwner($user);
+        $measurement = (new Measurement())
+            ->setWorkbook($workbook)
+            ->setValue('80.00')
+            ->setMeasuredAt(new \DateTimeImmutable('2026-12-09'));
+        $em->persist($workbook);
+        $em->persist($measurement);
+        $em->flush();
+
+        $pages = [
+            '/sheet/' . $workbook->getId() => 'Dodaj pomiar',
+            '/measurement/' . $measurement->getId() . '/edit' => 'Zapisz zmiany',
+        ];
+        foreach ($pages as $url => $button) {
+            $client->request('GET', $url);
+            $crawler = $client->submitForm($button, [
+                'measurement[value]' => '75',
+                'measurement[note]' => 'moja notatka',
+                "measurement[$field]" => $value,
+            ]);
+
+            self::assertResponseStatusCodeSame(422);
+            self::assertSelectorExists("#measurement_$field.is-invalid");
+            self::assertCount(1, $crawler->filter('.invalid-feedback'));
+            self::assertSelectorTextContains('.invalid-feedback', $message);
+            if ('note' !== $field) {
+                // typed data stays in the form
+                self::assertInputValueSame('measurement[note]', 'moja notatka');
+            }
+        }
+
+        $em->clear();
+        $saved = $em->getRepository(Measurement::class)->findBy(['workbook' => $workbook->getId()]);
+        self::assertCount(1, $saved);
+        self::assertSame('80.00', $saved[0]->getValue());
+        self::assertSame('2026-12-09', $saved[0]->getMeasuredAt()->format('Y-m-d'));
+    }
+
+    public function testFormShowsTodayAndSavedDate(): void
+    {
+        $client = static::createClient();
+        $user = $this->createUser();
+        $client->loginUser($user);
+
+        /** @var EntityManagerInterface $em */
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $workbook = (new Workbook())->setTitle('Waga')->setOwner($user);
+        $em->persist($workbook);
+        $em->flush();
+
+        $today = (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Warsaw')))->format('Y-m-d');
+        $client->request('GET', '/sheet/' . $workbook->getId());
+        self::assertInputValueSame('measurement[measuredAt]', $today);
+
+        // today is allowed and is saved without a day shift
+        $client->submitForm('Dodaj pomiar', ['measurement[value]' => '75']);
+        self::assertResponseRedirects('/sheet/' . $workbook->getId());
+        $saved = $em->getRepository(Measurement::class)->findOneBy(['workbook' => $workbook->getId()]);
+        $client->request('GET', '/measurement/' . $saved->getId() . '/edit');
+        self::assertInputValueSame('measurement[measuredAt]', $today);
     }
 }

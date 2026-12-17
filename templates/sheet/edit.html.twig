@@ -1,0 +1,52 @@
+{% extends 'sheet/sheet.html.twig' %}
+
+{% block title %}Ustawienia skoroszytu{% endblock %}
+
+{% block body %}
+    <div class="sheet-settings">
+        <p><a href="{{ path('app_sheet_show', { id: workbook.id }) }}">&larr; Wróć</a></p>
+        <h1>Ustawienia skoroszytu</h1>
+
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">{{ message }}</div>
+        {% endfor %}
+
+        <section class="sheet-panel">
+            {{ include('sheet/_form.html.twig', { submit_label: 'Zapisz zmiany' }) }}
+        </section>
+
+        <section class="sheet-panel">
+            <h2 class="h5">Udostępnianie: {{ workbook.public ? 'włączone' : 'wyłączone' }}</h2>
+            <p>Każdy z linkiem zobaczy wykres i listę pomiarów. Nie może niczego zmienić.</p>
+
+            {% if workbook.public %}
+                <div class="sheet-share" data-controller="clipboard">
+                    <input type="text"
+                           class="form-control"
+                           aria-label="Link do skoroszytu"
+                           value="{{ url('app_share', { shareToken: workbook.shareToken }) }}"
+                           readonly
+                           data-clipboard-target="source">
+                    <button type="button" class="btn btn-outline-primary" data-clipboard-target="button" data-action="clipboard#copy">Kopiuj</button>
+                </div>
+            {% endif %}
+
+            <form method="post" action="{{ path('app_sheet_share', { id: workbook.id }) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('share_workbook') }}">
+                <input type="hidden" name="enabled" value="{{ workbook.public ? '0' : '1' }}">
+                <button type="submit" class="btn {{ workbook.public ? 'btn-outline-secondary' : 'btn-primary' }}">
+                    {{- workbook.public ? 'Wyłącz udostępnianie' : 'Włącz udostępnianie' -}}
+                </button>
+            </form>
+        </section>
+
+        <section class="sheet-panel sheet-panel--danger">
+            <form method="post"
+                  action="{{ path('app_sheet_delete', { id: workbook.id }) }}"
+                  onsubmit="return confirm('Na pewno usunąć skoroszyt razem ze wszystkimi pomiarami?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_workbook') }}">
+                <button type="submit" class="btn sheet-delete">Usuń skoroszyt</button>
+            </form>
+        </section>
+    </div>
+{% endblock %}

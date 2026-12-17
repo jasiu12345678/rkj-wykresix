@@ -42,6 +42,10 @@
     <div class="container">
         <h2>Moje skoroszyty.</h2>
 
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">{{ message }}</div>
+        {% endfor %}
+
         <a href="{{ path('app_sheet_new') }}" class="button new-sheet-btn">Dodaj nowy skoroszyt (+)</a>
 
         {% if workbooks is defined %}

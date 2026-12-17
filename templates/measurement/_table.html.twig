@@ -1,0 +1,38 @@
+<h2>Historia pomiarów ({{ measurements|length }})</h2>
+
+{% if measurements is empty %}
+    <p>Brak zapisanych pomiarów w tym skoroszycie.</p>
+{% else %}
+    <table>
+        <thead>
+        <tr>
+            <th>Data</th>
+            <th>Wartość</th>
+            <th>Notatka</th>
+            {% if editable %}<th>Akcje</th>{% endif %}
+        </tr>
+        </thead>
+        <tbody>
+        {% for measurement in measurements %}
+            <tr>
+                <td>{{ measurement.measuredAt ? measurement.measuredAt|date('Y-m-d') : '-' }}</td>
+                <td>{{ measurement.value }}</td>
+                <td>{{ measurement.note ?: '-' }}</td>
+                {% if editable %}
+                <td>
+                    <a href="{{ path('measurement_edit', { id: measurement.id }) }}">Edytuj</a>
+
+                    <form method="post"
+                          action="{{ path('measurement_delete', { id: measurement.id }) }}"
+                          style="display:inline;"
+                          onsubmit="return confirm('Czy na pewno chcesz usunąć ten pomiar?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete_measurement_' ~ measurement.id) }}">
+                        <button type="submit">Usuń</button>
+                    </form>
+                </td>
+                {% endif %}
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endif %}

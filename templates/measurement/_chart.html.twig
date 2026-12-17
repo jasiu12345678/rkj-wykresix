@@ -1,0 +1,168 @@
+<h2>Wykres pomiarów</h2>
+{% if measurements is empty %}
+    <p>{{ editable ? 'Dodaj pierwszy pomiar, aby zobaczyć wykres.' : 'Brak danych do wykresu.' }}</p>
+{% else %}
+    <div class="chart-controls" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px;">
+        <button type="button" data-range="7">7 dni</button>
+        <button type="button" data-range="30" aria-pressed="true">30 dni</button>
+        <button type="button" data-range="90">90 dni</button>
+        <button type="button" data-range="all">Wszystko</button>
+
+        <label for="chart-date-from">
+            Od:
+            <input type="date" id="chart-date-from">
+        </label>
+
+        <label for="chart-date-to">
+            Do:
+            <input type="date" id="chart-date-to">
+        </label>
+    </div>
+
+    <p id="chart-empty-range" style="display: none;">Brak pomiarów w wybranym zakresie dat.</p>
+
+    <div id="chart-wrapper" style="position: relative; height: 320px; width: 100%; max-width: 900px; margin-bottom: 24px;">
+        <canvas id="measurementChart"></canvas>
+    </div>
+{% endif %}
+
+{% if measurements is not empty %}
+    <script type="module">
+        import { Chart, registerables } from 'chart.js';
+        Chart.register(...registerables);
+
+        const canvas = document.getElementById('measurementChart');
+        const wrapper = document.getElementById('chart-wrapper');
+        const emptyMsg = document.getElementById('chart-empty-range');
+        const dateFromInput = document.getElementById('chart-date-from');
+        const dateToInput = document.getElementById('chart-date-to');
+        const rangeButtons = document.querySelectorAll('[data-range]');
+
+        const rawPoints = {{ (chartPoints ?? [])|json_encode(constant('JSON_HEX_TAG'))|raw }};
+        const unit = {{ (workbook.unit ?? '')|json_encode(constant('JSON_HEX_TAG'))|raw }};
+        const sheetTitle = {{ (workbook.title ?? 'Pomiary')|json_encode(constant('JSON_HEX_TAG'))|raw }};
+        const yAxisLabel = unit ? `${sheetTitle} (${unit})` : sheetTitle;
+
+        const formatLocalDate = (date) => {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        };
+
+        const chart = new Chart(canvas, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: yAxisLabel,
+                    data: [],
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.15)',
+                    borderWidth: 2,
+                    pointRadius: 4,
+                    tension: 0.2,
+                    fill: false,
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false,
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => {
+                                const suffix = unit ? ` ${unit}` : '';
+                                return `${sheetTitle}: ${ctx.parsed.y}${suffix}`;
+                            },
+                            afterLabel: (ctx) => {
+                                const point = ctx.dataset.points?.[ctx.dataIndex];
+                                return point?.note ? `Notatka: ${point.note}` : '';
+                            },
+                        },
+                    },
+                },
+                scales: {
+                    y: {
+                        title: {
+                            display: true,
+                            text: yAxisLabel,
+                        },
+                    },
+                },
+            },
+        });
+
+        const renderChart = () => {
+            const fromVal = dateFromInput.value;
+            const toVal = dateToInput.value;
+
+            const filtered = rawPoints.filter((pt) => {
+                if (!pt.date) return false;
+                if (fromVal && pt.date < fromVal) return false;
+                if (toVal && pt.date > toVal) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                wrapper.style.display = 'none';
+                emptyMsg.style.display = 'block';
+                return;
+            }
+
+            wrapper.style.display = 'block';
+            emptyMsg.style.display = 'none';
+
+            chart.data.labels = filtered.map((pt) => pt.date);
+            chart.data.datasets[0].data = filtered.map((pt) => pt.value);
+            chart.data.datasets[0].points = filtered;
+            chart.update();
+        };
+
+        const setActiveButton = (activeRange) => {
+            rangeButtons.forEach((btn) => {
+                const isActive = btn.dataset.range === String(activeRange);
+                btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                btn.style.fontWeight = isActive ? 'bold' : 'normal';
+            });
+        };
+
+        const applyRange = (range) => {
+            const today = new Date();
+            const toStr = formatLocalDate(today);
+
+            if (range === 'all') {
+                dateFromInput.value = rawPoints.length > 0 ? rawPoints[0].date : '';
+                dateToInput.value = toStr;
+            } else {
+                const fromDate = new Date(today);
+                fromDate.setDate(today.getDate() - Number(range));
+                dateFromInput.value = formatLocalDate(fromDate);
+                dateToInput.value = toStr;
+            }
+
+            setActiveButton(range);
+            renderChart();
+        };
+
+        rangeButtons.forEach((btn) => {
+            btn.addEventListener('click', () => applyRange(btn.dataset.range));
+        });
+
+        dateFromInput.addEventListener('change', () => {
+            setActiveButton('');
+            renderChart();
+        });
+
+        dateToInput.addEventListener('change', () => {
+            setActiveButton('');
+            renderChart();
+        });
+
+        // Domyślnie ostatnie 30 dni
+        applyRange(30);
+    </script>
+{% endif %}

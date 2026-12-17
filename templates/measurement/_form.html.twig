@@ -1,0 +1,6 @@
+{{ form_errors(form) }}
+<div class="sheet-form__pair">
+    {{ form_row(form.measuredAt) }}
+    {{ form_row(form.value, { label: 'Wartość' ~ (workbook.unit ? ' (' ~ workbook.unit ~ ')') }) }}
+</div>
+{{ form_row(form.note) }}

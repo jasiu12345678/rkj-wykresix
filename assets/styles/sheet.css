@@ -1,0 +1,54 @@
+/* ---------- Workbook pages: new and settings ---------- */
+
+.sheet-settings {
+    max-width: 35rem;
+    margin-inline: auto;
+}
+
+.sheet-settings h1 {
+    margin-bottom: 20px;
+}
+
+/* here the forms fill the column, not the default 25rem */
+.sheet-settings form {
+    max-width: none;
+}
+
+.sheet-panel {
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid var(--wx-ink);
+}
+
+.sheet-panel--danger {
+    border-color: var(--wx-error);
+}
+
+.sheet-panel form .btn {
+    margin-top: 0;
+}
+
+/* unit and target side by side, also on phones (as in the mockup) */
+.sheet-form__pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.sheet-delete {
+    --bs-btn-color: var(--wx-error);
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: var(--wx-error);
+    --bs-btn-hover-color: var(--wx-error-text);
+    --bs-btn-hover-bg: var(--wx-error-bg);
+    --bs-btn-hover-border-color: var(--wx-error);
+    --bs-btn-active-color: var(--wx-error-text);
+    --bs-btn-active-bg: var(--wx-error-bg);
+    --bs-btn-active-border-color: var(--wx-error);
+}
+
+.sheet-share {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}

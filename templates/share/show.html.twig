@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ workbook.title }} — Wykresix{% endblock %}
+
+{% block body %}
+    <section class="sheet-measurements">
+        <h1>{{ workbook.title }}</h1>
+        <p>Udostępniony skoroszyt, tylko do wglądu.</p>
+
+        {{ include('measurement/_chart.html.twig', { editable: false }) }}
+
+        {{ include('measurement/_table.html.twig', { editable: false }) }}
+    </section>
+{% endblock %}

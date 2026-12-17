@@ -119,7 +119,7 @@ class LoginControllerTest extends WebTestCase
     public function testLoginPageLinksToRegistration(): void
     {
         $crawler = $this->client->request('GET', '/login');
-        $this->client->click($crawler->selectLink('Zarejestruj się')->link());
+        $this->client->click($crawler->selectLink('Załóż konto')->link());
 
         self::assertResponseIsSuccessful();
         self::assertPageTitleContains('Rejestracja');

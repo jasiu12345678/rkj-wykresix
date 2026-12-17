@@ -2,6 +2,7 @@
 
 namespace App\Tests\Command;
 
+use App\Entity\ResetPasswordRequest;
 use App\Entity\User;
 use App\Tests\CreatesUser;
 use Doctrine\ORM\EntityManagerInterface;
@@ -31,6 +32,18 @@ final class UsersDeleteInactiveCommandTest extends KernelTestCase
 
     public function testDeletesOnlyAccountsInactiveForSixMonths(): void
     {
+        $this->command->execute([]);
+
+        $this->command->assertCommandIsSuccessful();
+        self::assertSame(['aktywny@example.com', 'nowy@example.com'], $this->remainingEmails());
+    }
+
+    public function testPendingPasswordResetDoesNotBlockDeleting(): void
+    {
+        $user = $this->em->getRepository(User::class)->findOneBy(['email' => 'stary@example.com']);
+        $this->em->persist(new ResetPasswordRequest($user, new \DateTimeImmutable('-6 months'), 'selector', 'hash'));
+        $this->em->flush();
+
         $this->command->execute([]);
 
         $this->command->assertCommandIsSuccessful();

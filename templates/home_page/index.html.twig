@@ -3,27 +3,28 @@
 {% block title %}Wykresix{% endblock %}
 
 {% block body %}
-<div class="text-center">
-    <h1>Twoje postępy, czarno na białym</h1>
-    <p class="lead">Waga, obwód bicepsa, liczba pompek. Co tylko zechcesz śledzić.</p>
-    <img src="{{ asset('images/wykres_example.png') }}"
-         alt="Przykładowy wykres pomiarów"
-         class="img-fluid my-4">
+<div class="home">
+    <div>
+        <h1>{% trans %}Twoje <span class="home__mark">postępy</span>, czarno na białym.{% endtrans %}</h1>
+        <p class="home__lead">{{ 'Waga, obwód bicepsa, liczba pompek. Co tylko chcesz śledzić.'|trans }}</p>
 
-    {% if is_granted('IS_AUTHENTICATED') %}
-        <div class="d-flex flex-column gap-2">
-            <a href="{{ path('app_sheet') }}" class="btn btn-primary">skoroszyty</a>
-            <a href="{{ path('app_sheet_account') }}" class="btn btn-outline-primary">konto</a>
-            <a href="{{ path('app_logout') }}" data-turbo-prefetch="false" class="btn btn-outline-secondary">wyloguj</a>
+        <div class="home__actions">
+            {% if is_granted('IS_AUTHENTICATED') %}
+                <a href="{{ path('app_sheet') }}" class="btn btn-primary">{{ 'Moje skoroszyty'|trans }}</a>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="btn btn-primary">{{ 'Zaloguj się'|trans }}</a>
+                <a href="{{ path('app_register') }}" class="btn btn-outline-primary">{{ 'Załóż konto'|trans }}</a>
+            {% endif %}
         </div>
-    {% else %}
-        <div class="d-flex flex-column gap-2">
-            <a href="{{ path('app_login') }}" class="btn btn-primary">Zaloguj się</a>
-            <a href="{{ path('app_register') }}" class="btn btn-outline-primary">Załóż konto</a>
-        </div>
-    {% endif %}
-    <p class="small text-muted">
-        Wykresix tylko zapisuje i pokazuje pomiary. Nie interpretuje ich i nie daje porad zdrowotnych ani treningowych.
-    </p>
+    </div>
+
+    <figure class="home__chart">
+        <img src="{{ asset('images/wykres_przyklad.svg') }}" alt="{{ 'Przykładowy wykres: waga spada w stronę celu'|trans }}" width="480" height="220">
+        <figcaption>{{ 'Przykład: waga z ostatnich 30 dni'|trans }}</figcaption>
+    </figure>
 </div>
+
+<p class="home__notice">
+    {{ 'Wykresix tylko zapisuje i pokazuje pomiary. Nie interpretuje ich i nie daje porad zdrowotnych ani treningowych.'|trans }}
+</p>
 {% endblock %}

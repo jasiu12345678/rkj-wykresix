@@ -32,4 +32,6 @@ return [
     'bootstrap/dist/css/bootstrap.min.css' => ['version' => '5.3.9', 'type' => 'css'],
     'chart.js' => ['version' => '4.6.3'],
     '@kurkle/color' => ['version' => '0.6.6'],
+    'chartjs-plugin-zoom' => ['version' => '3.0.2'],
+    'chart.js/helpers' => ['version' => '4.6.3'],
 ];

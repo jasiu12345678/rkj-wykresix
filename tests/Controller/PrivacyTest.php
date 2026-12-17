@@ -16,7 +16,7 @@ class PrivacyTest extends WebTestCase
         self::assertCount(1, $banner);
         self::assertCount(1, $banner->filter('button[data-action="cookie-consent#accept"]'));
 
-        $client->click($banner->selectLink('polityce prywatności')->link());
+        $client->click($banner->selectLink('Więcej')->link());
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Polityka prywatności');

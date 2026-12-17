@@ -1,26 +1,52 @@
 {% extends 'sheet/sheet.html.twig' %}
 
-{% block title %}Konto - ustawienia{% endblock %}
+{% block title %}{{ 'Moje konto'|trans }}{% endblock %}
 
 {% block body %}
-<style>
-   .container {
-        border: 5px, black;
-        background-color: lightgray;
-        text-align: center;
-   }
+    <div class="sheet-settings">
+        <div class="sheet-account">
+            <span class="sheet-account__mark" aria-hidden="true">{{ app.user.userIdentifier|first|upper }}</span>
+            <div>
+                <h1>{{ 'Moje konto'|trans }}</h1>
+                <span class="sheet-account__email">{{ app.user.userIdentifier }}</span>
+            </div>
+        </div>
 
-   #new-sheet {
-    border-radius: 4px;
-    background-color: #04AA6D;
-    cursor: pointer;
-    text-align: center;
-    font-size: 20px;
-   }
-</style>
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">{{ message|trans }}</div>
+        {% endfor %}
 
-<div class="container">
-    <h1>Konto</h1>
-    <p>Tu ustawienia konta beda </p>
-</div>
+        <section class="sheet-panel">
+            <h2 class="h5">{{ 'Język interfejsu'|trans }}</h2>
+            <form method="post" action="{{ path('app_locale') }}" class="sheet-form__pair">
+                <input type="hidden" name="_token" data-controller="csrf-protection" value="{{ csrf_token('locale') }}">
+                {% for code, name in { pl: 'Polski', en: 'English' } %}
+                    <button type="submit" name="locale" value="{{ code }}" lang="{{ code }}"
+                            class="btn {{ app.locale == code ? 'btn-dark' : 'btn-outline-secondary' }}"
+                            aria-pressed="{{ app.locale == code ? 'true' : 'false' }}">{{ name }}</button>
+                {% endfor %}
+            </form>
+        </section>
+
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            <section class="sheet-panel">
+                <h2 class="h5">{{ 'Zmiana hasła'|trans }}</h2>
+                {{ form_row(form.currentPassword) }}
+                {{ form_row(form.plainPassword) }}
+            </section>
+            <div class="sheet-form__pair">
+                <button type="submit" class="btn btn-primary">{{ 'Zapisz zmiany'|trans }}</button>
+                <a href="{{ path('app_sheet') }}" class="btn btn-outline-secondary">{{ 'Anuluj'|trans }}</a>
+            </div>
+        {{ form_end(form) }}
+
+        <section class="sheet-account__delete">
+            <h2 class="h5">{{ 'Usunięcie konta'|trans }}</h2>
+            <p>
+                {{ 'Napisz do wsparcia:'|trans }} <a href="mailto:{{ support_email }}">{{ support_email }}</a>.
+                {{ 'Konto nieużywane przez 6 miesięcy usuwamy automatycznie.'|trans }}
+            </p>
+        </section>
+    </div>
 {% endblock %}

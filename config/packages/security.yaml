@@ -48,7 +48,10 @@ security:
         - { path: ^/register$, roles: PUBLIC_ACCESS }
         - { path: ^/privacy$, roles: PUBLIC_ACCESS }
         - { path: ^/logout$, roles: PUBLIC_ACCESS }
+        - { path: ^/locale$, roles: PUBLIC_ACCESS }
         - { path: ^/reset-password, roles: PUBLIC_ACCESS }
+        # FR-17: shared workbooks, read only, for anyone with the link
+        - { path: ^/share/, roles: PUBLIC_ACCESS }
         # Everything else requires login; guests are redirected to the login page (FR-04)
         - { path: ^/, roles: ROLE_USER }
 

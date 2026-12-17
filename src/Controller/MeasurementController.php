@@ -2,13 +2,18 @@
 
 namespace App\Controller;
 
+use App\Dto\DateRange;
 use App\Entity\Measurement;
 use App\Entity\Workbook;
+use App\Form\MeasurementType;
 use App\Repository\MeasurementRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -18,28 +23,14 @@ class MeasurementController extends AbstractController
     #[Route('/sheet/{id}', name: 'app_sheet_show', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function show(
         Workbook $workbook,
-        MeasurementRepository $measurementRepository
+        MeasurementRepository $measurementRepository,
+        #[MapQueryString] DateRange $range = new DateRange(),
     ): Response {
         $this->denyAccessUnlessOwner($workbook);
 
-        $measurements = $measurementRepository->findBy(
-            ['workbook' => $workbook],
-            ['measuredAt' => 'DESC', 'id' => 'DESC']
-        );
-
-        $chartPoints = array_map(
-            static fn (Measurement $measurement): array => [
-                'date' => $measurement->getMeasuredAt()?->format('Y-m-d'),
-                'value' => (float) $measurement->getValue(),
-                'note' => $measurement->getNote(),
-            ],
-            array_reverse($measurements)
-        );
-
         return $this->render('measurement/show.html.twig', [
-            'workbook' => $workbook,
-            'measurements' => $measurements,
-            'chartPoints' => $chartPoints,
+            ...$this->sheetData($workbook, $range, $measurementRepository),
+            'form' => $this->createNewForm($workbook, $range),
         ]);
     }
 
@@ -47,49 +38,40 @@ class MeasurementController extends AbstractController
     public function new(
         Workbook $workbook,
         Request $request,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        MeasurementRepository $measurementRepository,
+        #[MapQueryString] DateRange $range = new DateRange(),
     ): Response {
         $this->denyAccessUnlessOwner($workbook);
 
-        if (!$this->isCsrfTokenValid('create_measurement_' . $workbook->getId(), (string) $request->request->get('_token'))) {
-            $this->addFlash('error', 'Nieprawidłowy token bezpieczeństwa CSRF.');
-            return $this->redirectToRoute('app_sheet_show', ['id' => $workbook->getId()]);
+        $form = $this->createNewForm($workbook, $range);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($form->getData());
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Pomiar został dodany.');
+
+            return $this->redirectToSheet($workbook, $range);
         }
 
-        $rawValue = str_replace(',', '.', trim((string) $request->request->get('value')));
-        $rawDate = trim((string) $request->request->get('measured_at'));
-        $note = trim((string) $request->request->get('note'));
-
-        if (!is_numeric($rawValue)) {
-            $this->addFlash('error', 'Wartość pomiaru musi być liczbą.');
-            return $this->redirectToRoute('app_sheet_show', ['id' => $workbook->getId()]);
-        }
-
-        $measuredAt = $this->parseDate($rawDate);
-        if ($measuredAt === null) {
-            $this->addFlash('error', 'Nieprawidłowy format daty pomiaru.');
-            return $this->redirectToRoute('app_sheet_show', ['id' => $workbook->getId()]);
-        }
-
-        $measurement = new Measurement();
-        $measurement->setWorkbook($workbook);
-        $measurement->setValue(number_format((float) $rawValue, 2, '.', ''));
-        $measurement->setMeasuredAt($measuredAt);
-        $measurement->setNote($note !== '' ? $note : null);
-
-        $entityManager->persist($measurement);
-        $entityManager->flush();
-
-        $this->addFlash('success', 'Pomiar został dodany.');
-
-        return $this->redirectToRoute('app_sheet_show', ['id' => $workbook->getId()]);
+        // same page again, with errors under the fields and the typed values kept
+        return $this->render('measurement/show.html.twig', [
+            ...$this->sheetData($workbook, $range, $measurementRepository),
+            'form' => $form,
+        ]);
     }
 
+    // FR-23: the workbook page with one row changed into a form
     #[Route('/measurement/{id}/edit', name: 'measurement_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function edit(
         Measurement $measurement,
         Request $request,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        MeasurementRepository $measurementRepository,
+        FormFactoryInterface $formFactory,
+        #[MapQueryString] DateRange $range = new DateRange(),
     ): Response {
         $workbook = $measurement->getWorkbook();
         if (!$workbook instanceof Workbook) {
@@ -98,41 +80,27 @@ class MeasurementController extends AbstractController
 
         $this->denyAccessUnlessOwner($workbook);
 
-        if ($request->isMethod('POST')) {
-            if (!$this->isCsrfTokenValid('edit_measurement_' . $measurement->getId(), (string) $request->request->get('_token'))) {
-                $this->addFlash('error', 'Nieprawidłowy token bezpieczeństwa CSRF.');
-                return $this->redirectToRoute('measurement_edit', ['id' => $measurement->getId()]);
-            }
+        // read before the form changes the measurement, so the chart never shows unsaved values
+        $sheetData = $this->sheetData($workbook, $range, $measurementRepository);
 
-            $rawValue = str_replace(',', '.', trim((string) $request->request->get('value')));
-            $rawDate = trim((string) $request->request->get('measured_at'));
-            $note = trim((string) $request->request->get('note'));
+        // own name: the "add" form is on the same page
+        $form = $formFactory->createNamed('measurement_edit', MeasurementType::class, $measurement, [
+            'action' => $this->generateUrl('measurement_edit', ['id' => $measurement->getId()] + $range->toQuery()),
+        ]);
+        $form->handleRequest($request);
 
-            if (!is_numeric($rawValue)) {
-                $this->addFlash('error', 'Wartość pomiaru musi być liczbą.');
-                return $this->redirectToRoute('measurement_edit', ['id' => $measurement->getId()]);
-            }
-
-            $measuredAt = $this->parseDate($rawDate);
-            if ($measuredAt === null) {
-                $this->addFlash('error', 'Nieprawidłowy format daty pomiaru.');
-                return $this->redirectToRoute('measurement_edit', ['id' => $measurement->getId()]);
-            }
-
-            $measurement->setValue(number_format((float) $rawValue, 2, '.', ''));
-            $measurement->setMeasuredAt($measuredAt);
-            $measurement->setNote($note !== '' ? $note : null);
-
+        if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
 
             $this->addFlash('success', 'Pomiar został zaktualizowany.');
 
-            return $this->redirectToRoute('app_sheet_show', ['id' => $workbook->getId()]);
+            return $this->redirectToSheet($workbook, $range);
         }
 
-        return $this->render('measurement/edit.html.twig', [
-            'measurement' => $measurement,
-            'workbook' => $workbook,
+        return $this->render('measurement/show.html.twig', [
+            ...$sheetData,
+            'form' => $this->createNewForm($workbook, $range),
+            'editForm' => $form,
         ]);
     }
 
@@ -140,7 +108,8 @@ class MeasurementController extends AbstractController
     public function delete(
         Measurement $measurement,
         Request $request,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        #[MapQueryString] DateRange $range = new DateRange(),
     ): Response {
         $workbook = $measurement->getWorkbook();
         if (!$workbook instanceof Workbook) {
@@ -151,17 +120,46 @@ class MeasurementController extends AbstractController
 
         if (!$this->isCsrfTokenValid('delete_measurement_' . $measurement->getId(), (string) $request->request->get('_token'))) {
             $this->addFlash('error', 'Nieprawidłowy token bezpieczeństwa CSRF.');
-            return $this->redirectToRoute('app_sheet_show', ['id' => $workbook->getId()]);
+            return $this->redirectToSheet($workbook, $range);
         }
-
-        $workbookId = $workbook->getId();
 
         $entityManager->remove($measurement);
         $entityManager->flush();
 
         $this->addFlash('success', 'Pomiar został usunięty.');
 
-        return $this->redirectToRoute('app_sheet_show', ['id' => $workbookId]);
+        return $this->redirectToSheet($workbook, $range);
+    }
+
+    private function createNewForm(Workbook $workbook, DateRange $range): FormInterface
+    {
+        $measurement = new Measurement();
+        $measurement->setWorkbook($workbook);
+        $measurement->setMeasuredAt(MeasurementType::today());
+
+        return $this->createForm(MeasurementType::class, $measurement, [
+            'action' => $this->generateUrl('measurement_new', ['id' => $workbook->getId()] + $range->toQuery()),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed> template variables shared by the workbook page actions
+     */
+    private function sheetData(Workbook $workbook, DateRange $range, MeasurementRepository $measurementRepository): array
+    {
+        $measurements = $measurementRepository->findNewestFirst($workbook, $range);
+
+        return [
+            'workbook' => $workbook,
+            'range' => $range,
+            'measurements' => $measurements,
+            'chartPoints' => $measurementRepository->toChartPoints($measurements, $range),
+        ];
+    }
+
+    private function redirectToSheet(Workbook $workbook, DateRange $range): Response
+    {
+        return $this->redirectToRoute('app_sheet_show', ['id' => $workbook->getId()] + $range->toQuery());
     }
 
     private function denyAccessUnlessOwner(Workbook $workbook): void
@@ -174,18 +172,5 @@ class MeasurementController extends AbstractController
         if ($user === null || $owner === null || $owner !== $user) {
             throw $this->createAccessDeniedException('Nie masz dostępu do tego skoroszytu.');
         }
-    }
-
-    private function parseDate(string $rawDate): ?\DateTimeImmutable
-    {
-        $tz = new \DateTimeZone('Europe/Warsaw');
-
-        if ($rawDate === '') {
-            return new \DateTimeImmutable('today', $tz);
-        }
-
-        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $rawDate, $tz);
-
-        return $date !== false ? $date : null;
     }
 }

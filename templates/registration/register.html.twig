@@ -1,23 +1,24 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Rejestracja{% endblock %}
+{% block title %}{{ 'Rejestracja'|trans }}{% endblock %}
 
 {% block body %}
-    {{ form_errors(registrationForm) }}
-
     {{ form_start(registrationForm) }}
+        <h1>{{ 'Załóż konto'|trans }}</h1>
+        {{ form_errors(registrationForm) }}
         {{ form_row(registrationForm.email, {
             label: 'E-mail'
         }) }}
         {{ form_row(registrationForm.plainPassword) }}
         {{ form_row(registrationForm.agreeTerms, {
-            label: 'Akceptuję <a href="' ~ path('app_privacy') ~ '" target="_blank">politykę prywatności</a>',
+            label: 'Akceptuję <a href="%url%" target="_blank">politykę prywatności</a>',
+            label_translation_parameters: { '%url%': path('app_privacy') },
             label_html: true
         }) }}
 
-        <button type="submit" class="btn btn-lg btn-primary">Zarejestruj się</button>
-        <span>
-            Masz już konto? <a href="{{ path('app_login') }}">Zaloguj się</a>
-        </span>
+        <button type="submit" class="btn btn-lg btn-primary">{{ 'Załóż konto'|trans }}</button>
+        <p class="form-question">
+            {{ 'Masz już konto?'|trans }} <a href="{{ path('app_login') }}">{{ 'Zaloguj się'|trans }}</a>
+        </p>
     {{ form_end(registrationForm) }}
 {% endblock %}

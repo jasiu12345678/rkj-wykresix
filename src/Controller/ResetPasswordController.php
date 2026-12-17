@@ -162,7 +162,9 @@ class ResetPasswordController extends AbstractController
         $email = (new TemplatedEmail())
             ->from(new Address($this->mailerFrom, 'Wykresix'))
             ->to((string) $user->getEmail())
-            ->subject('Reset hasła w Wykresix')
+            ->subject($translator->trans('Reset hasła w Wykresix'))
+            // the mail is rendered later by the worker, which does not know the user's language
+            ->locale($translator->getLocale())
             ->htmlTemplate('reset_password/email.html.twig')
             ->context([
                 'resetToken' => $resetToken,

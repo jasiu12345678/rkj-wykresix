@@ -1,0 +1,26 @@
+{% set today = 'now'|date('Y-m-d', 'Europe/Warsaw') %}
+
+<form method="get" action="{{ path(route, route_params) }}" class="sheet-filter" data-turbo-action="replace">
+    <div>
+        <label for="filter_from">{{ 'Od'|trans }}</label>
+        <input type="date" id="filter_from" name="from" value="{{ range.from }}" class="form-control">
+    </div>
+    <div>
+        <label for="filter_to">{{ 'Do'|trans }}</label>
+        <input type="date" id="filter_to" name="to" value="{{ range.to }}" class="form-control">
+    </div>
+    <button type="submit" class="btn btn-outline-primary">{{ 'Filtruj'|trans }}</button>
+    <a href="{{ path(route, route_params) }}" class="btn btn-outline-secondary" data-turbo-action="replace">{{ 'Wyczyść'|trans }}</a>
+</form>
+
+<div class="sheet-ranges">
+    {% for days in [7, 30, 90] %}
+        {% set from = ('-' ~ days ~ ' days')|date('Y-m-d', 'Europe/Warsaw') %}
+        <a href="{{ path(route, route_params|merge({ from: from, to: today })) }}"
+           data-turbo-action="replace"
+           {% if range.from == from and range.to == today %}aria-current="true"{% endif %}>{{ '%days% dni'|trans({ '%days%': days }) }}</a>
+    {% endfor %}
+    <a href="{{ path(route, route_params|merge({ to: today })) }}"
+       data-turbo-action="replace"
+       {% if range.from == '' and range.to == today %}aria-current="true"{% endif %}>{{ 'Wszystko'|trans }}</a>
+</div>

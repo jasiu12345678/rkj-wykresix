@@ -1,0 +1,459 @@
+/* ---------- Workbook pages: new and settings ---------- */
+
+.sheet-settings {
+    max-width: 35rem;
+    margin-inline: auto;
+}
+
+.sheet-settings h1 {
+    margin-bottom: 20px;
+}
+
+/* here the forms fill the column, not the default 25rem */
+.sheet-settings form {
+    max-width: none;
+}
+
+.sheet-panel {
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid var(--wx-ink);
+}
+
+.sheet-panel h2 {
+    margin-bottom: 16px;
+    font-weight: 700;
+}
+
+.sheet-panel--danger {
+    border-color: var(--wx-error);
+}
+
+.sheet-panel form .btn {
+    margin-top: 0;
+}
+
+/* two equal fields side by side, also on phones (as in the mockup); one per row only on very narrow screens */
+.sheet-form__pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    column-gap: 12px;
+}
+
+/* no empty space under the last field of a panel */
+.sheet-panel > div:last-child,
+.sheet-panel > div:last-child .mb-3:last-child {
+    margin-bottom: 0 !important;
+}
+
+.sheet-delete {
+    --bs-btn-color: var(--wx-error);
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: var(--wx-error);
+    --bs-btn-hover-color: var(--wx-error-text);
+    --bs-btn-hover-bg: var(--wx-error-bg);
+    --bs-btn-hover-border-color: var(--wx-error);
+    --bs-btn-active-color: var(--wx-error-text);
+    --bs-btn-active-bg: var(--wx-error-bg);
+    --bs-btn-active-border-color: var(--wx-error);
+}
+
+.sheet-share {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+/* ---------- Account ---------- */
+
+.sheet-account {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.sheet-account h1 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.sheet-account__mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    font-size: 24px;
+    font-weight: 700;
+    background: var(--wx-accent);
+    border: 1px solid var(--wx-ink);
+}
+
+.sheet-account__email {
+    color: var(--wx-ink-soft);
+    overflow-wrap: anywhere;
+}
+
+.sheet-account__delete h2 {
+    font-weight: 700;
+}
+
+.sheet-account__delete {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--wx-line);
+}
+
+/* ---------- Workbook list ---------- */
+
+.sheet-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.sheet-heading h1 {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.sheet-heading__goal {
+    margin: 4px 0 0;
+    color: var(--wx-ink-soft);
+}
+
+.sheet-heading .btn {
+    flex: none;
+}
+
+.sheet-add {
+    flex: none;
+    width: var(--wx-control-height);
+    --bs-btn-padding-x: 0;
+    --bs-btn-font-size: 28px;
+}
+
+/* one column on phones, as many as fit on bigger screens */
+.sheet-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sheet-card {
+    /* the title link covers the whole card (Bootstrap .stretched-link) */
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    font-size: 14px;
+    color: var(--wx-ink-soft);
+    border: 1px solid var(--wx-ink);
+}
+
+.sheet-card:hover {
+    background: var(--wx-success-bg);
+}
+
+.sheet-card__top,
+.sheet-card__bottom {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.sheet-card__top {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--wx-line);
+}
+
+.sheet-card h2 {
+    margin: 0;
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+.sheet-card h2 a {
+    text-decoration: none;
+}
+
+.sheet-card__bottom strong {
+    font-size: 24px;
+    color: var(--wx-ink);
+    overflow-wrap: anywhere;
+}
+
+.sheet-card__bottom span {
+    white-space: nowrap;
+}
+
+/* ---------- Measurement table ---------- */
+
+.sheet-table__title {
+    font-size: 1.5rem;
+}
+
+.sheet-table td {
+    vertical-align: middle;
+}
+
+/* line the table up with the headings and the chart */
+.sheet-table tr > :first-child:not([colspan]) {
+    padding-left: 0;
+}
+
+.sheet-table tr > :last-child:not([colspan]) {
+    padding-right: 0;
+}
+
+/* the icon is 20px inside a 44px tap area */
+.sheet-table td.sheet-table__actions form .sheet-icon {
+    margin-right: -12px;
+}
+
+/* date, value and icons take only the space they need, the note gets the rest */
+.sheet-table th:not(:nth-child(3)) {
+    width: 1%;
+    white-space: nowrap;
+}
+
+.sheet-table td:first-child,
+.sheet-table .sheet-table__value {
+    white-space: nowrap;
+}
+
+@media (min-width: 576px) {
+    .sheet-table th:nth-child(-n+2),
+    .sheet-table td:nth-child(-n+2):not([colspan]) {
+        padding-right: 32px;
+    }
+}
+
+/* phones: the note goes under the value, so the table fits the screen */
+@media (max-width: 575.98px) {
+    .sheet-table tr {
+        display: grid;
+        grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+        align-items: center;
+        padding-block: 6px;
+        border-bottom: 1px solid var(--wx-line);
+    }
+
+    .sheet-table tr > * {
+        width: auto;
+        padding-block: 0;
+        padding-inline: 0 8px;
+        border: 0;
+    }
+
+    .sheet-table th:not(:nth-child(3)) {
+        width: auto;
+    }
+
+    .sheet-table tr > :first-child,
+    .sheet-table tr > :nth-child(4) {
+        grid-row: 1 / span 2;
+    }
+
+    .sheet-table tr > :nth-child(3) {
+        grid-column: 2;
+        grid-row: 2;
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--wx-ink-soft);
+    }
+
+    .sheet-table tr > :nth-child(4) {
+        grid-column: 3;
+    }
+
+    .sheet-table .sheet-table__value {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .sheet-table .sheet-table__edit {
+        display: block;
+        padding: 0;
+    }
+
+    .sheet-table .sheet-table__edit td {
+        display: block;
+        padding: 12px;
+        white-space: normal;
+        border-left: 3px solid var(--wx-accent);
+    }
+}
+
+.sheet-table__value {
+    font-weight: 700;
+}
+
+.sheet-table__note {
+    overflow-wrap: anywhere;
+}
+
+.sheet-table__actions {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.sheet-table__actions form {
+    display: inline;
+}
+
+/* 44px: easy to tap on a phone */
+.sheet-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--wx-ink);
+    background: none;
+    border: 0;
+}
+
+.sheet-icon:hover {
+    background: var(--wx-success-bg);
+}
+
+.sheet-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+}
+
+/* ---------- Workbook page: filter, chart, edited row ---------- */
+
+main .sheet-filter {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 8px;
+    max-width: none;
+}
+
+.sheet-ranges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-block: 8px 20px;
+}
+
+.sheet-ranges a {
+    padding-block: 10px;
+}
+
+.sheet-ranges a[aria-current] {
+    font-weight: 700;
+}
+
+.sheet-chart {
+    margin-bottom: 24px;
+    border: 1px solid var(--wx-ink);
+}
+
+.sheet-chart__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-left: 12px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--wx-line);
+}
+
+.sheet-chart__bar .btn {
+    --bs-btn-font-size: 14px;
+    --bs-btn-padding-x: 12px;
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-border-color: transparent;
+    min-height: 44px;
+    text-decoration: underline;
+}
+
+/* Chart.js takes its size from this box */
+.sheet-chart__canvas {
+    position: relative;
+    height: 320px;
+    padding: 12px;
+}
+
+.sheet-chart__hint {
+    margin: 0;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--wx-ink-soft);
+    border-top: 1px solid var(--wx-line);
+}
+
+turbo-frame {
+    display: block;
+}
+
+/* on wide screens the "add" form sits next to the chart */
+@media (min-width: 900px) {
+    .sheet-top {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        align-items: start;
+        gap: 20px;
+    }
+}
+
+.sheet-table__edit td {
+    background: var(--wx-success-bg);
+    border-left: 3px solid var(--wx-accent);
+}
+
+.sheet-table__edit form {
+    max-width: none;
+}
+
+@media (min-width: 576px) {
+    main .sheet-filter {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) auto auto;
+    }
+
+    .sheet-table__edit form .btn {
+        width: auto;
+    }
+}
+
+/* ---------- "New measurement" button, always on the screen on phones ---------- */
+
+.sheet-bar {
+    position: sticky;
+    bottom: 0;
+    margin-inline: calc(-1 * var(--wx-gutter));
+    padding: 10px var(--wx-gutter);
+    background: #fff;
+    border-top: 1px solid var(--wx-line);
+}
+
+.sheet-bar .btn {
+    width: 100%;
+}
+
+#new-measurement {
+    scroll-margin-top: 16px;
+}
+
+/* here the form is next to the chart */
+@media (min-width: 900px) {
+    .sheet-bar {
+        display: none;
+    }
+}

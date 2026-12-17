@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="{{ app.locale }}">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        <title>{% block title %}Wykresix{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 fill=%22%2300D26A%22/><text x=%2216%22 y=%2221%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2216%22>wx</text></svg>">
         {% block stylesheets %}
         {% endblock %}
 
@@ -22,22 +22,28 @@
     <body>
         {% block header %}
         <header class="site-header">
-            <nav class="site-header__inner" aria-label="Nawigacja">
+            <nav class="site-header__inner" aria-label="{{ 'Nawigacja'|trans }}">
                 {% if is_granted('IS_AUTHENTICATED') %}
                     {% set route = app.request.attributes.get('_route') %}
-                    <a href="{{ path('app_home') }}" class="site-logo" aria-label="Wykresix — strona główna">
+                    <a href="{{ path('app_home') }}" class="site-logo" aria-label="{{ 'Wykresix — strona główna'|trans }}">
                         <span class="site-logo__mark" aria-hidden="true">wx</span><span class="site-logo__name--wide">Wykresix</span>
                     </a>
                     <div class="site-nav">
-                        <span class="site-nav__user">Zalogowano jako: <strong>{{ app.user.userIdentifier }}</strong></span>
-                        <a href="{{ path('app_sheet') }}" {% if route in ['app_sheet', 'app_sheet_new'] %}aria-current="page"{% endif %}>Skoroszyty</a>
-                        <a href="{{ path('app_sheet_account') }}" {% if route == 'app_sheet_account' %}aria-current="page"{% endif %}>Konto</a>
-                        <a href="{{ path('app_logout') }}" class="site-nav__logout" data-turbo-prefetch="false">Wyloguj</a>
+                        <span class="site-nav__user">{{ 'Zalogowano jako:'|trans }} <strong>{{ app.user.userIdentifier }}</strong></span>
+                        <a href="{{ path('app_sheet') }}" {% if route in ['app_sheet', 'app_sheet_new', 'app_sheet_show', 'app_sheet_edit', 'measurement_new', 'measurement_edit'] %}aria-current="page"{% endif %}>{{ 'Skoroszyty'|trans }}</a>
+                        <a href="{{ path('app_sheet_account') }}" {% if route == 'app_sheet_account' %}aria-current="page"{% endif %}>{{ 'Konto'|trans }}</a>
+                        <a href="{{ path('app_logout') }}" class="site-nav__logout" data-turbo-prefetch="false">{{ 'Wyloguj'|trans }}</a>
                     </div>
                 {% else %}
                     <a href="{{ path('app_home') }}" class="site-logo">
                         <span class="site-logo__mark" aria-hidden="true">wx</span>Wykresix
                     </a>
+                    {% set other = app.locale == 'pl' ? 'en' : 'pl' %}
+                    <form method="post" action="{{ path('app_locale') }}" class="site-locale">
+                        <input type="hidden" name="_token" data-controller="csrf-protection" value="{{ csrf_token('locale') }}">
+                        <button type="submit" name="locale" value="{{ other }}" class="btn btn-outline-secondary"
+                                lang="{{ other }}" aria-label="{{ other == 'en' ? 'PL, switch to English' : 'EN, zmień język na polski' }}">{{ app.locale|upper }}</button>
+                    </form>
                 {% endif %}
             </nav>
         </header>
@@ -51,20 +57,20 @@
             <div class="site-footer__inner">
                 <span>© {{ 'now'|date('Y') }} Wykresix</span>
                 <div class="site-footer__links">
-                    <a href="{{ path('app_privacy') }}">Polityka prywatności</a>
+                    <a href="{{ path('app_privacy') }}">{{ 'Polityka prywatności'|trans }}</a>
                     <a href="mailto:{{ support_email }}">{{ support_email }}</a>
                 </div>
             </div>
         </footer>
 
         {# FR-03: cookie banner on every page until accepted #}
-        <div class="cookie-banner" role="region" aria-label="Ciasteczka" data-controller="cookie-consent" hidden>
+        <div class="cookie-banner" role="region" aria-label="{{ 'Ciasteczka'|trans }}" data-controller="cookie-consent" hidden>
             <div class="cookie-banner__inner">
                 <p class="cookie-banner__text">
-                    Używamy tylko niezbędnych ciasteczek, aby utrzymać sesję logowania.
-                    Szczegóły w <a href="{{ path('app_privacy') }}">polityce prywatności</a>.
+                    {{ 'Używamy tylko niezbędnych ciasteczek, aby utrzymać sesję.'|trans }}
+                    <a href="{{ path('app_privacy') }}">{{ 'Więcej'|trans }}</a>
                 </p>
-                <button type="button" class="btn btn-primary" data-action="cookie-consent#accept">Akceptuję</button>
+                <button type="button" class="btn btn-primary" data-action="cookie-consent#accept">{{ 'Akceptuję'|trans }}</button>
             </div>
         </div>
     </body>

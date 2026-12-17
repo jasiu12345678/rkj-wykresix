@@ -180,6 +180,8 @@ h1, h2, h3 {
 .site-nav {
     display: flex;
     align-items: center;
+    /* the last link has 10px of padding: line its text up with the page margin */
+    margin-right: -10px;
     font-size: 15px;
 }
 
@@ -215,7 +217,7 @@ h1, h2, h3 {
     width: 100%;
     max-width: var(--wx-content-width);
     margin-inline: auto;
-    padding: 40px var(--wx-gutter);
+    padding: 24px var(--wx-gutter) 40px;
 }
 
 .site-footer__inner {
@@ -245,9 +247,22 @@ h1, h2, h3 {
     line-height: 1.5;
 }
 
+/* language button for guests */
+.site-locale .btn {
+    --bs-btn-padding-x: 14px;
+    --bs-btn-font-size: 14px;
+    width: auto;
+    min-height: 44px;
+    border-color: var(--wx-line);
+}
+
 @media (min-width: 576px) {
     .site-nav__user {
         display: block;
+    }
+
+    .site-main {
+        padding-top: 40px;
     }
 }
 
@@ -305,6 +320,16 @@ h1, h2, h3 {
     --bs-btn-active-bg: #E4E4E4;
 }
 
+/* Selected option, e.g. the current language */
+.btn-dark {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--wx-ink);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--wx-ink-soft);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--wx-ink-soft);
+}
+
 /* ---------- Forms ---------- */
 
 /* Forms: full width on phones, a readable column on bigger screens */
@@ -326,6 +351,12 @@ main form label,
     padding-inline: 14px;
     font-size: 16px;
     border-color: var(--wx-ink);
+}
+
+/* narrow columns: the field may shrink, and the whole date still fits next to the calendar icon */
+.form-control[type="date"] {
+    min-width: 0;
+    padding-inline: 10px;
 }
 
 .form-control:focus {
@@ -366,6 +397,15 @@ main form .form-check label {
 .form-check-input:focus {
     border-color: var(--wx-ink);
     box-shadow: 0 0 0 3px var(--wx-accent);
+}
+
+main form > h1,
+.reset-password h1 {
+    margin-bottom: 20px;
+}
+
+.form-question {
+    margin: 20px 0 4px;
 }
 
 /* Big, easy-to-tap buttons stacked in forms */

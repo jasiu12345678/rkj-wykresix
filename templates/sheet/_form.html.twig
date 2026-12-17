@@ -1,0 +1,9 @@
+{{ form_start(form) }}
+    {{ form_errors(form) }}
+    {{ form_row(form.title) }}
+    <div class="sheet-form__pair">
+        {{ form_row(form.unit) }}
+        {{ form_row(form.targetValue) }}
+    </div>
+    <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+{{ form_end(form) }}

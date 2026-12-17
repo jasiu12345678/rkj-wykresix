@@ -1,21 +1,28 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Polityka prywatności{% endblock %}
+{% block title %}{{ 'Polityka prywatności'|trans }}{% endblock %}
 
 {% block body %}
-    <h1 class="h3 mb-3 font-weight-normal">Polityka prywatności</h1>
+    <article class="privacy">
+        <h1>{{ 'Polityka prywatności'|trans }}</h1>
 
-    <h2 class="h5">Jakie dane zbieramy</h2>
-    <p>Do założenia konta i logowania przechowujemy adres e-mail oraz hasło w postaci zaszyfrowanej (hash). Przechowujemy też pomiary i skoroszyty, które sam dodasz.</p>
+        <h2>{{ 'Jakie dane zbieramy'|trans }}</h2>
+        <p>{{ 'Zbieramy tylko adres e-mail oraz dane, które sam wpisujesz: nazwy skoroszytów, jednostki, cele, pomiary i notatki. Zapisujemy też datę założenia konta i ostatniego logowania.'|trans }}</p>
+        <p>{{ 'Hasła i tokeny resetu hasła przechowujemy wyłącznie jako skróty (hash).'|trans }}</p>
 
-    <h2 class="h5">Ciasteczka</h2>
-    <p>Używamy wyłącznie niezbędnego ciasteczka sesji, które utrzymuje Cię zalogowanym. Nie używamy ciasteczek reklamowych ani analitycznych.</p>
+        <h2>{{ 'Ciasteczka'|trans }}</h2>
+        <p>{{ 'Używamy wyłącznie niezbędnego ciasteczka sesji, które utrzymuje Cię zalogowanym i pamięta wybrany język. Nie używamy ciasteczek reklamowych ani analitycznych.'|trans }}</p>
 
-    <h2 class="h5">Cel i podstawa przetwarzania</h2>
-    <p>Dane przetwarzamy wyłącznie w celu świadczenia usługi, na podstawie art. 6 ust. 1 lit. b RODO (rozporządzenie Parlamentu Europejskiego i Rady (UE) 2016/679).</p>
+        <h2>{{ 'Cel i podstawa przetwarzania'|trans }}</h2>
+        <p>{{ 'Dane przetwarzamy wyłącznie w celu świadczenia usługi, na podstawie art. 6 ust. 1 lit. b RODO (rozporządzenie Parlamentu Europejskiego i Rady (UE) 2016/679). Nie przekazujemy ich osobom trzecim.'|trans }}</p>
+        <p>{{ 'Jeśli udostępnisz skoroszyt, jego wykres i pomiary zobaczy każdy, kto ma link. Udostępnianie możesz wyłączyć w każdej chwili.'|trans }}</p>
 
-    <h2 class="h5">Twoje prawa</h2>
-    <p>Masz prawo dostępu do swoich danych, ich poprawienia oraz usunięcia konta. Dane nie są przekazywane osobom trzecim.</p>
+        <h2>{{ 'Jak długo przechowujemy dane'|trans }}</h2>
+        <p>{{ 'Do usunięcia konta. Konto, na które nikt nie zalogował się przez 6 miesięcy, usuwamy automatycznie razem z danymi.'|trans }}</p>
+        <p>{{ 'Kopie zapasowe bazy trzymamy 7 dni. Usunięte dane znikają z kopii najpóźniej po tym czasie.'|trans }}</p>
 
-    <a href="{{ path('app_login') }}" class="btn btn-primary">Powrót do logowania</a>
+        <h2>{{ 'Twoje prawa i kontakt'|trans }}</h2>
+        <p>{{ 'Masz prawo dostępu do swoich danych, ich poprawienia i usunięcia. Aby usunąć konto wraz ze wszystkimi danymi, napisz z adresu konta na:'|trans }} <a href="mailto:{{ support_email }}">{{ support_email }}</a>.</p>
+        <p>{{ 'Administrator danych: zespół projektu Wykresix.'|trans }}</p>
+    </article>
 {% endblock %}

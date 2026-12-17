@@ -1,0 +1,9 @@
+{{ form_errors(form) }}
+<div class="sheet-form__pair">
+    {{ form_row(form.measuredAt) }}
+    {{ form_row(form.value, {
+        label: 'Wartość'|trans ~ (workbook.unit ? ' (' ~ workbook.unit ~ ')'),
+        attr: form.value.vars.attr|merge({ autofocus: autofocus ?? false }),
+    }) }}
+</div>
+{{ form_row(form.note) }}

@@ -100,7 +100,7 @@ class RegistrationControllerTest extends WebTestCase
     private function register(string $email, string $password, string $repeated, bool $acceptPrivacy): void
     {
         $crawler = $this->client->request('GET', '/register');
-        $form = $crawler->selectButton('Zarejestruj się')->form([
+        $form = $crawler->selectButton('Załóż konto')->form([
             'registration_form[email]' => $email,
             'registration_form[plainPassword][first]' => $password,
             'registration_form[plainPassword][second]' => $repeated,

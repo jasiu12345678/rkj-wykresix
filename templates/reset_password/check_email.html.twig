@@ -1,15 +1,16 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Sprawdź skrzynkę{% endblock %}
+{% block title %}{{ 'Sprawdź skrzynkę'|trans }}{% endblock %}
 
 {% block body %}
     <div class="reset-password">
-        <h1>Sprawdź skrzynkę</h1>
+        <h1>{{ 'Sprawdź skrzynkę'|trans }}</h1>
         <div class="alert alert-success" role="status">
-            Jeśli konto na ten adres istnieje, wysłaliśmy link.
-            Działa tylko raz i wygasa za {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
+            {{ 'Jeśli konto na ten adres istnieje, wysłaliśmy link. Działa tylko raz i wygasa za %time%.'|trans({
+                '%time%': resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle'),
+            }) }}
         </div>
-        <p>Nie widzisz wiadomości? Sprawdź spam albo <a href="{{ path('app_forgot_password_request') }}">wyślij link jeszcze raz</a>.</p>
-        <a href="{{ path('app_login') }}" class="btn btn-outline-primary">Wróć do logowania</a>
+        <p>{{ 'Nie widzisz wiadomości? Sprawdź spam.'|trans }} <a href="{{ path('app_forgot_password_request') }}">{{ 'Wyślij link jeszcze raz'|trans }}</a></p>
+        <a href="{{ path('app_login') }}" class="btn btn-outline-primary w-100">{{ 'Wróć do logowania'|trans }}</a>
     </div>
 {% endblock %}

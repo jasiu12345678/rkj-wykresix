@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Dto\DateRange;
 use App\Entity\Measurement;
 use App\Entity\Workbook;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -20,28 +21,50 @@ class MeasurementRepository extends ServiceEntityRepository
     /**
      * @return list<Measurement>
      */
-    public function findNewestFirst(Workbook $workbook): array
+    public function findNewestFirst(Workbook $workbook, DateRange $range): array
     {
-        return $this->findBy(['workbook' => $workbook], ['measuredAt' => 'DESC', 'id' => 'DESC']);
+        $query = $this->createQueryBuilder('m')
+            ->where('m.workbook = :workbook')
+            ->setParameter('workbook', $workbook)
+            ->orderBy('m.measuredAt', 'DESC')
+            ->addOrderBy('m.id', 'DESC');
+
+        if ('' !== $range->from) {
+            $query->andWhere('m.measuredAt >= :from')->setParameter('from', $range->from);
+        }
+        if ('' !== $range->to) {
+            $query->andWhere('m.measuredAt <= :to')->setParameter('to', $range->to);
+        }
+
+        return $query->getQuery()->getResult();
     }
 
     /**
-     * Data for the chart, oldest first.
+     * Data for the chart, oldest first. Without a filter the chart shows the last 30 days (FR-25).
      *
      * @param list<Measurement> $newestFirst
      *
-     * @return list<array{date: ?string, value: float, note: ?string}>
+     * @return list<array{date: string, value: float, note: ?string}>
      */
-    public function toChartPoints(array $newestFirst): array
+    public function toChartPoints(array $newestFirst, DateRange $range): array
     {
-        return array_map(
-            static fn (Measurement $measurement): array => [
-                'date' => $measurement->getMeasuredAt()?->format('Y-m-d'),
-                'value' => (float) $measurement->getValue(),
-                'note' => $measurement->getNote(),
-            ],
-            array_reverse($newestFirst)
-        );
+        $from = $range->isEmpty()
+            ? (new \DateTimeImmutable('-30 days', new \DateTimeZone('Europe/Warsaw')))->format('Y-m-d')
+            : '';
+
+        $points = [];
+        foreach (array_reverse($newestFirst) as $measurement) {
+            $date = $measurement->getMeasuredAt()->format('Y-m-d');
+            if ($date >= $from) {
+                $points[] = [
+                    'date' => $date,
+                    'value' => (float) $measurement->getValue(),
+                    'note' => $measurement->getNote(),
+                ];
+            }
+        }
+
+        return $points;
     }
 
 //    /**

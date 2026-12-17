@@ -1,28 +1,50 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ workbook.title ?? 'Skoroszyt' }} — Pomiary{% endblock %}
+{% block title %}{{ workbook.title }} — {{ 'Pomiary'|trans }}{% endblock %}
 
 {% block body %}
     <section class="sheet-measurements">
-        <p><a href="{{ path('app_sheet') }}">&larr; Wróć do skoroszytów</a></p>
+        <p><a href="{{ path('app_sheet') }}">&larr; {{ 'Wróć do skoroszytów'|trans }}</a></p>
 
-        <h1>{{ workbook.title ?? ('Skoroszyt #' ~ workbook.id) }}</h1>
-        <p><a href="{{ path('app_sheet_edit', { id: workbook.id }) }}">Ustawienia skoroszytu</a></p>
+        <div class="sheet-heading">
+            <div>
+                <h1>{{ workbook.title }}</h1>
+                {% if workbook.targetValue is not null %}
+                    <p class="sheet-heading__goal">{{ 'Cel'|trans }}: {{ workbook.targetValue|number_format }}{{ workbook.unit ? ' ' ~ workbook.unit }}</p>
+                {% endif %}
+            </div>
+            <a href="{{ path('app_sheet_edit', { id: workbook.id }) }}" class="btn btn-outline-primary" aria-label="{{ 'Ustawienia skoroszytu'|trans }}">{{ 'Ustawienia'|trans }}</a>
+        </div>
 
-        {% for label, messages in app.flashes %}
-            {% for message in messages %}
-                <div class="alert alert-{{ label == 'error' ? 'danger' : label }}" role="alert">{{ message }}</div>
+        <turbo-frame id="sheet">
+            {% for label, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ label == 'error' ? 'danger' : label }}" role="alert">{{ message|trans }}</div>
+                {% endfor %}
             {% endfor %}
-        {% endfor %}
 
-        <h2>Dodaj pomiar</h2>
-        {{ form_start(form) }}
-            {{ include('measurement/_form.html.twig') }}
-            <button type="submit" class="btn btn-primary">Dodaj pomiar</button>
-        {{ form_end(form) }}
+            <div class="sheet-top">
+                <div>
+                    {{ include('measurement/_filter.html.twig', { route: 'app_sheet_show', route_params: { id: workbook.id } }) }}
 
-        {{ include('measurement/_chart.html.twig', { editable: true }) }}
+                    {{ include('measurement/_chart.html.twig') }}
+                </div>
 
-        {{ include('measurement/_table.html.twig', { editable: true }) }}
+                <section class="sheet-panel" id="new-measurement">
+                    <h2 class="h5">{{ 'Nowy pomiar'|trans }}</h2>
+                    {{ form_start(form) }}
+                        {{ include('measurement/_form.html.twig') }}
+                        <button type="submit" class="btn btn-primary">{{ 'Dodaj pomiar'|trans }}</button>
+                    {{ form_end(form) }}
+                </section>
+            </div>
+
+            {{ include('measurement/_table.html.twig', { editable: true }) }}
+        </turbo-frame>
+
+        {# on phones the form is below the chart, this button is always on the screen #}
+        <div class="sheet-bar">
+            <a href="#new-measurement" class="btn btn-primary">{{ 'Nowy pomiar'|trans }}</a>
+        </div>
     </section>
 {% endblock %}

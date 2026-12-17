@@ -1,14 +1,14 @@
 {% extends 'sheet/sheet.html.twig' %}
 
-{% block title %}Nowy skoroszyt{% endblock %}
+{% block title %}{{ 'Nowy skoroszyt'|trans }}{% endblock %}
 
 {% block body %}
     <div class="sheet-settings">
-        <p><a href="{{ path('app_sheet') }}">&larr; Wróć</a></p>
-        <h1>Nowy skoroszyt</h1>
+        <p><a href="{{ path('app_sheet') }}">&larr; {{ 'Wróć'|trans }}</a></p>
+        <h1>{{ 'Nowy skoroszyt'|trans }}</h1>
 
         <section class="sheet-panel">
-            {{ include('sheet/_form.html.twig', { submit_label: 'Utwórz skoroszyt' }) }}
+            {{ include('sheet/_form.html.twig', { submit_label: 'Utwórz skoroszyt'|trans }) }}
         </section>
     </div>
 {% endblock %}

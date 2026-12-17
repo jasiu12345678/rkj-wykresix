@@ -1,6 +1,13 @@
 twig:
     file_name_pattern: '*.twig'
     form_themes: ['bootstrap_5_layout.html.twig']
+    # SRS ch. 7: dates as DD.MM.YYYY, numbers with a decimal comma
+    date:
+        format: 'd.m.Y'
+    number_format:
+        decimals: 2
+        decimal_point: ','
+        thousands_separator: ' '
     globals:
         support_email: '%env(SUPPORT_EMAIL)%'
 

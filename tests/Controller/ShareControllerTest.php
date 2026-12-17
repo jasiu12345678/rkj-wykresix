@@ -44,9 +44,9 @@ final class ShareControllerTest extends WebTestCase
         self::assertResponseHeaderSame('X-Robots-Tag', 'noindex');
         self::assertSelectorTextContains('h1', 'Masa');
         self::assertSelectorTextContains('table', 'rano');
-        self::assertSelectorExists('#measurementChart');
-        self::assertCount(0, $crawler->filter('main form'));
-        self::assertCount(0, $crawler->filter('main a'));
+        self::assertSelectorExists('canvas');
+        self::assertCount(0, $crawler->filter('main form[method="post"]'));
+        self::assertCount(0, $crawler->filter('main a[href*="/measurement/"], main a[href*="/sheet"]'));
         self::assertStringNotContainsString($this->user->getEmail(), $this->client->getResponse()->getContent());
 
         // the link does not open the private page

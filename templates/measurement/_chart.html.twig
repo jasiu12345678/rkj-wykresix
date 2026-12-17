@@ -1,168 +1,109 @@
-<h2>Wykres pomiarów</h2>
-{% if measurements is empty %}
-    <p>{{ editable ? 'Dodaj pierwszy pomiar, aby zobaczyć wykres.' : 'Brak danych do wykresu.' }}</p>
+{% if chartPoints is empty %}
+    <p>{{ range.empty ? 'Brak pomiarów z ostatnich 30 dni.'|trans : 'Brak pomiarów w wybranym zakresie dat.'|trans }}</p>
 {% else %}
-    <div class="chart-controls" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px;">
-        <button type="button" data-range="7">7 dni</button>
-        <button type="button" data-range="30" aria-pressed="true">30 dni</button>
-        <button type="button" data-range="90">90 dni</button>
-        <button type="button" data-range="all">Wszystko</button>
-
-        <label for="chart-date-from">
-            Od:
-            <input type="date" id="chart-date-from">
-        </label>
-
-        <label for="chart-date-to">
-            Do:
-            <input type="date" id="chart-date-to">
-        </label>
+    <div class="sheet-chart">
+        <div class="sheet-chart__bar">
+            <span>{{ range.empty ? 'Ostatnie 30 dni'|trans : chartPoints|first.date|date ~ ' – ' ~ chartPoints|last.date|date }}</span>
+            <button type="button" class="btn btn-link" id="chart-reset">{{ 'Resetuj przybliżenie'|trans }}</button>
+        </div>
+        <div class="sheet-chart__canvas">
+            <canvas id="measurementChart" role="img" aria-label="{{ 'Wykres'|trans }}: {{ workbook.title }}"></canvas>
+        </div>
+        <p class="sheet-chart__hint">{{ 'Przybliżaj kółkiem myszy lub dwoma palcami, przesuwaj przeciągając.'|trans }}</p>
     </div>
 
-    <p id="chart-empty-range" style="display: none;">Brak pomiarów w wybranym zakresie dat.</p>
-
-    <div id="chart-wrapper" style="position: relative; height: 320px; width: 100%; max-width: 900px; margin-bottom: 24px;">
-        <canvas id="measurementChart"></canvas>
-    </div>
-{% endif %}
-
-{% if measurements is not empty %}
+    {# JSON_HEX_TAG: text typed by the user cannot close the script tag #}
     <script type="module">
         import { Chart, registerables } from 'chart.js';
-        Chart.register(...registerables);
+        import zoomPlugin from 'chartjs-plugin-zoom';
+        Chart.register(...registerables, zoomPlugin);
+        Chart.defaults.font.family = "'IBM Plex Sans', system-ui, sans-serif";
 
         const canvas = document.getElementById('measurementChart');
-        const wrapper = document.getElementById('chart-wrapper');
-        const emptyMsg = document.getElementById('chart-empty-range');
-        const dateFromInput = document.getElementById('chart-date-from');
-        const dateToInput = document.getElementById('chart-date-to');
-        const rangeButtons = document.querySelectorAll('[data-range]');
 
-        const rawPoints = {{ (chartPoints ?? [])|json_encode(constant('JSON_HEX_TAG'))|raw }};
+        const rawPoints = {{ chartPoints|json_encode(constant('JSON_HEX_TAG'))|raw }};
         const unit = {{ (workbook.unit ?? '')|json_encode(constant('JSON_HEX_TAG'))|raw }};
-        const sheetTitle = {{ (workbook.title ?? 'Pomiary')|json_encode(constant('JSON_HEX_TAG'))|raw }};
-        const yAxisLabel = unit ? `${sheetTitle} (${unit})` : sheetTitle;
+        const sheetTitle = {{ workbook.title|json_encode(constant('JSON_HEX_TAG'))|raw }};
+        const goal = {{ workbook.targetValue|json_encode|raw }};
+        const suffix = unit ? ` ${unit}` : '';
 
-        const formatLocalDate = (date) => {
-            const y = date.getFullYear();
-            const m = String(date.getMonth() + 1).padStart(2, '0');
-            const d = String(date.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        };
+        const datasets = [{
+            label: sheetTitle,
+            data: rawPoints.map((pt) => pt.value),
+            points: rawPoints,
+            borderColor: '#0A0A0A',
+            borderWidth: 2,
+            pointStyle: 'rect',
+            pointRadius: 5,
+            // points on the top and bottom edge are not cut in half
+            clip: { left: 0, right: 0, top: 8, bottom: 8 },
+            // the latest measurement is green
+            pointBackgroundColor: rawPoints.map((pt, i) => (i === rawPoints.length - 1 ? '#00D26A' : '#fff')),
+        }];
+
+        // FR-19: the target as a dashed line
+        if (goal !== null) {
+            datasets.push({
+                label: `{{ 'Cel'|trans|e('js') }}: ${Number(goal).toLocaleString('pl-PL')}${suffix}`,
+                data: rawPoints.map(() => Number(goal)),
+                borderColor: '#0A0A0A',
+                borderWidth: 1.5,
+                borderDash: [4, 4],
+                pointStyle: 'line',
+                // a line needs two points, so with one measurement the point itself is drawn as a line
+                pointRadius: rawPoints.length === 1 ? 40 : 0,
+            });
+        }
 
         const chart = new Chart(canvas, {
             type: 'line',
             data: {
-                labels: [],
-                datasets: [{
-                    label: yAxisLabel,
-                    data: [],
-                    borderColor: '#2563eb',
-                    backgroundColor: 'rgba(37, 99, 235, 0.15)',
-                    borderWidth: 2,
-                    pointRadius: 4,
-                    tension: 0.2,
-                    fill: false,
-                }],
+                labels: rawPoints.map((pt) => pt.date.split('-').reverse().join('.')),
+                datasets,
             },
             options: {
+                locale: 'pl-PL',
+                animation: false,
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
                     legend: {
-                        display: false,
+                        display: goal !== null,
+                        align: 'end',
+                        onClick: null,
+                        labels: {
+                            usePointStyle: true,
+                            pointStyleWidth: 36,
+                            filter: (item) => item.datasetIndex === 1,
+                        },
                     },
                     tooltip: {
+                        filter: (item) => item.datasetIndex === 0,
                         callbacks: {
-                            label: (ctx) => {
-                                const suffix = unit ? ` ${unit}` : '';
-                                return `${sheetTitle}: ${ctx.parsed.y}${suffix}`;
-                            },
+                            label: (ctx) => `${sheetTitle}: ${ctx.parsed.y.toLocaleString('pl-PL')}${suffix}`,
                             afterLabel: (ctx) => {
                                 const point = ctx.dataset.points?.[ctx.dataIndex];
-                                return point?.note ? `Notatka: ${point.note}` : '';
+                                return point?.note ? `{{ 'Notatka'|trans|e('js') }}: ${point.note}` : '';
                             },
                         },
+                    },
+                    // FR-26: wheel or two fingers to zoom, drag to move
+                    zoom: {
+                        limits: { x: { min: 'original', max: 'original', minRange: 2 } },
+                        pan: { enabled: true, mode: 'x' },
+                        zoom: { mode: 'x', wheel: { enabled: true }, pinch: { enabled: true } },
                     },
                 },
                 scales: {
-                    y: {
-                        title: {
-                            display: true,
-                            text: yAxisLabel,
-                        },
+                    x: {
+                        offset: true,
+                        grid: { display: false },
+                        ticks: { maxRotation: 0, autoSkipPadding: 16 },
                     },
                 },
             },
         });
 
-        const renderChart = () => {
-            const fromVal = dateFromInput.value;
-            const toVal = dateToInput.value;
-
-            const filtered = rawPoints.filter((pt) => {
-                if (!pt.date) return false;
-                if (fromVal && pt.date < fromVal) return false;
-                if (toVal && pt.date > toVal) return false;
-                return true;
-            });
-
-            if (filtered.length === 0) {
-                wrapper.style.display = 'none';
-                emptyMsg.style.display = 'block';
-                return;
-            }
-
-            wrapper.style.display = 'block';
-            emptyMsg.style.display = 'none';
-
-            chart.data.labels = filtered.map((pt) => pt.date);
-            chart.data.datasets[0].data = filtered.map((pt) => pt.value);
-            chart.data.datasets[0].points = filtered;
-            chart.update();
-        };
-
-        const setActiveButton = (activeRange) => {
-            rangeButtons.forEach((btn) => {
-                const isActive = btn.dataset.range === String(activeRange);
-                btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-                btn.style.fontWeight = isActive ? 'bold' : 'normal';
-            });
-        };
-
-        const applyRange = (range) => {
-            const today = new Date();
-            const toStr = formatLocalDate(today);
-
-            if (range === 'all') {
-                dateFromInput.value = rawPoints.length > 0 ? rawPoints[0].date : '';
-                dateToInput.value = toStr;
-            } else {
-                const fromDate = new Date(today);
-                fromDate.setDate(today.getDate() - Number(range));
-                dateFromInput.value = formatLocalDate(fromDate);
-                dateToInput.value = toStr;
-            }
-
-            setActiveButton(range);
-            renderChart();
-        };
-
-        rangeButtons.forEach((btn) => {
-            btn.addEventListener('click', () => applyRange(btn.dataset.range));
-        });
-
-        dateFromInput.addEventListener('change', () => {
-            setActiveButton('');
-            renderChart();
-        });
-
-        dateToInput.addEventListener('change', () => {
-            setActiveButton('');
-            renderChart();
-        });
-
-        // Domyślnie ostatnie 30 dni
-        applyRange(30);
+        document.getElementById('chart-reset').addEventListener('click', () => chart.resetZoom());
     </script>
 {% endif %}

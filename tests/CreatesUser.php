@@ -2,6 +2,7 @@
 
 namespace App\Tests;
 
+use App\Entity\ResetPasswordRequest;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -14,6 +15,7 @@ trait CreatesUser
         $container = static::getContainer();
         $em = $container->get(EntityManagerInterface::class);
 
+        $em->createQuery('DELETE FROM '.ResetPasswordRequest::class)->execute();
         foreach ($em->getRepository(User::class)->findAll() as $existing) {
             $em->remove($existing);
         }

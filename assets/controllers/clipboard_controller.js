@@ -6,15 +6,16 @@ import { Controller } from '@hotwired/stimulus';
  */
 export default class extends Controller {
     static targets = ['source', 'button'];
+    static values = { copied: String, selected: String };
 
     async copy() {
         this.sourceTarget.select();
 
         try {
             await navigator.clipboard.writeText(this.sourceTarget.value);
-            this.buttonTarget.textContent = 'Skopiowano';
+            this.buttonTarget.textContent = this.copiedValue;
         } catch {
-            this.buttonTarget.textContent = 'Zaznaczono';
+            this.buttonTarget.textContent = this.selectedValue;
         }
     }
 }

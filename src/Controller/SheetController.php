@@ -22,16 +22,10 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class SheetController extends AbstractController
 {
     #[Route('/sheet', name: 'app_sheet', methods: ['GET'])]
-    public function index(WorkbookRepository $workbookRepository): Response
+    public function index(#[CurrentUser] User $user, WorkbookRepository $workbookRepository): Response
     {
-        $workbooks = $workbookRepository->findBy(
-            ['owner' => $this->getUser()],
-            ['updatedAt' => 'DESC', 'id' => 'DESC']
-        );
-
         return $this->render('sheet/index.html.twig', [
-            'controller_name' => 'SheetController',
-            'workbooks' => $workbooks,
+            'summaries' => $workbookRepository->findSummariesForOwner($user),
         ]);
     }
 

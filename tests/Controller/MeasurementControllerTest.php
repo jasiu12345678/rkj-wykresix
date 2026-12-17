@@ -44,7 +44,7 @@ final class MeasurementControllerTest extends WebTestCase
 
         self::assertResponseRedirects('/sheet/' . $workbook->getId());
         $crawler = $client->followRedirect();
-        self::assertSelectorTextContains('body', '75.50');
+        self::assertSelectorTextContains('table', '75,50 kg');
         self::assertSelectorTextContains('body', 'testowy pomiar');
 
         /** @var Measurement|null $measurement */
@@ -59,15 +59,15 @@ final class MeasurementControllerTest extends WebTestCase
         $client->request('GET', '/measurement/' . $measurementId . '/edit');
         self::assertResponseIsSuccessful();
 
-        $client->submitForm('Zapisz zmiany', [
-            'measurement[value]' => '74.20',
-            'measurement[measuredAt]' => '2026-12-10',
-            'measurement[note]' => 'zaktualizowany pomiar',
+        $client->submitForm('Zapisz', [
+            'measurement_edit[value]' => '74.20',
+            'measurement_edit[measuredAt]' => '2026-12-10',
+            'measurement_edit[note]' => 'zaktualizowany pomiar',
         ]);
 
         self::assertResponseRedirects('/sheet/' . $workbook->getId());
         $crawler = $client->followRedirect();
-        self::assertSelectorTextContains('body', '74.20');
+        self::assertSelectorTextContains('table', '74,20 kg');
         self::assertSelectorTextContains('body', 'zaktualizowany pomiar');
 
         // 4. Видаляємо вимірювання
@@ -156,24 +156,24 @@ final class MeasurementControllerTest extends WebTestCase
         $em->flush();
 
         $pages = [
-            '/sheet/' . $workbook->getId() => 'Dodaj pomiar',
-            '/measurement/' . $measurement->getId() . '/edit' => 'Zapisz zmiany',
+            '/sheet/' . $workbook->getId() => ['Dodaj pomiar', 'measurement'],
+            '/measurement/' . $measurement->getId() . '/edit' => ['Zapisz', 'measurement_edit'],
         ];
-        foreach ($pages as $url => $button) {
+        foreach ($pages as $url => [$button, $form]) {
             $client->request('GET', $url);
             $crawler = $client->submitForm($button, [
-                'measurement[value]' => '75',
-                'measurement[note]' => 'moja notatka',
-                "measurement[$field]" => $value,
+                $form . '[value]' => '75',
+                $form . '[note]' => 'moja notatka',
+                $form . "[$field]" => $value,
             ]);
 
             self::assertResponseStatusCodeSame(422);
-            self::assertSelectorExists("#measurement_$field.is-invalid");
+            self::assertSelectorExists("#{$form}_$field.is-invalid");
             self::assertCount(1, $crawler->filter('.invalid-feedback'));
             self::assertSelectorTextContains('.invalid-feedback', $message);
             if ('note' !== $field) {
                 // typed data stays in the form
-                self::assertInputValueSame('measurement[note]', 'moja notatka');
+                self::assertInputValueSame($form . '[note]', 'moja notatka');
             }
         }
 
@@ -205,6 +205,87 @@ final class MeasurementControllerTest extends WebTestCase
         self::assertResponseRedirects('/sheet/' . $workbook->getId());
         $saved = $em->getRepository(Measurement::class)->findOneBy(['workbook' => $workbook->getId()]);
         $client->request('GET', '/measurement/' . $saved->getId() . '/edit');
-        self::assertInputValueSame('measurement[measuredAt]', $today);
+        self::assertInputValueSame('measurement_edit[measuredAt]', $today);
+    }
+
+    public function testFilterLimitsTableAndChartAndSurvivesChanges(): void
+    {
+        $client = static::createClient();
+        $user = $this->createUser();
+        $client->loginUser($user);
+
+        /** @var EntityManagerInterface $em */
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $workbook = (new Workbook())->setTitle('Waga')->setOwner($user);
+        $em->persist($workbook);
+        foreach (['2020-01-01' => '90.00', '2020-01-10' => '85.00', '2020-01-20' => '80.00'] as $date => $value) {
+            $em->persist((new Measurement())
+                ->setWorkbook($workbook)
+                ->setValue($value)
+                ->setMeasuredAt(new \DateTimeImmutable($date)));
+        }
+        $recent = (new Measurement())->setWorkbook($workbook)->setValue('70.00')->setMeasuredAt(new \DateTimeImmutable('-2 days'));
+        $em->persist($recent);
+        $em->flush();
+
+        $chartValues = static function ($crawler): array {
+            preg_match('/const rawPoints = (\[.*?\]);/', $crawler->filter('#sheet script')->text(), $points);
+
+            return array_column(json_decode($points[1], true), 'value');
+        };
+        $url = '/sheet/' . $workbook->getId();
+
+        // no filter: every measurement in the table, last 30 days on the chart
+        $crawler = $client->request('GET', $url);
+        self::assertCount(4, $crawler->filter('tbody tr'));
+        self::assertEquals([70], $chartValues($crawler));
+
+        // both days are included
+        $crawler = $client->submitForm('Filtruj', ['from' => '2020-01-01', 'to' => '2020-01-10'], 'GET');
+        self::assertCount(2, $crawler->filter('tbody tr'));
+        self::assertEquals([90, 85], $chartValues($crawler));
+
+        // editing in the row keeps the filter
+        $crawler = $client->click($crawler->filter('a[title="Edytuj"]')->first()->link());
+        self::assertCount(2, $crawler->filter('tbody tr'));
+        self::assertCount(1, $crawler->filter('tbody tr.sheet-table__edit'));
+        $client->submitForm('Zapisz', ['measurement_edit[value]' => '84']);
+        self::assertResponseRedirects($url . '?from=2020-01-01&to=2020-01-10');
+        $crawler = $client->followRedirect();
+        self::assertEquals([90, 84], $chartValues($crawler));
+
+        $client->submit($crawler->filter('button[title="Usuń"]')->first()->form());
+        self::assertResponseRedirects($url . '?from=2020-01-01&to=2020-01-10');
+        self::assertEquals([90], $chartValues($client->followRedirect()));
+
+        $crawler = $client->clickLink('Wyczyść');
+        self::assertCount(3, $crawler->filter('tbody tr'));
+
+        $client->request('GET', $url . '?from=abc');
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testGoalIsPassedToChartOnlyWhenSet(): void
+    {
+        $client = static::createClient();
+        $user = $this->createUser();
+        $client->loginUser($user);
+
+        /** @var EntityManagerInterface $em */
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $workbook = (new Workbook())->setTitle('Waga')->setUnit('kg')->setOwner($user);
+        $em->persist($workbook);
+        $em->persist((new Measurement())->setWorkbook($workbook)->setValue('80.00')->setMeasuredAt(new \DateTimeImmutable('-2 days')));
+        $em->flush();
+
+        $crawler = $client->request('GET', '/sheet/' . $workbook->getId());
+        self::assertStringContainsString('const goal = null;', $crawler->filter('#sheet script')->text());
+        self::assertSelectorTextNotContains('.sheet-heading', 'Cel:');
+
+        $client->request('GET', '/sheet/' . $workbook->getId() . '/edit');
+        $client->submitForm('Zapisz zmiany', ['workbook[targetValue]' => '78,5']);
+        $crawler = $client->followRedirect();
+        self::assertStringContainsString('const goal = "78.50";', $crawler->filter('#sheet script')->text());
+        self::assertSelectorTextContains('main', 'Cel: 78,50 kg');
     }
 }

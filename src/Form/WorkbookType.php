@@ -30,6 +30,7 @@ class WorkbookType extends AbstractType
             // accepts both a comma and a dot
             ->add('targetValue', NumberType::class, [
                 'label' => 'Cel',
+                'help' => 'Pojawi się na wykresie jako przerywana linia.',
                 'required' => false,
                 'input' => 'string',
                 'scale' => 2,

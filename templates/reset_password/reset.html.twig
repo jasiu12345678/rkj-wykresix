@@ -1,11 +1,11 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Nowe hasło{% endblock %}
+{% block title %}{{ 'Nowe hasło'|trans }}{% endblock %}
 
 {% block body %}
     {{ form_start(resetForm) }}
-        <h1>Nowe hasło</h1>
+        <h1>{{ 'Nowe hasło'|trans }}</h1>
         {{ form_row(resetForm.plainPassword) }}
-        <button type="submit" class="btn btn-primary">Ustaw hasło</button>
+        <button type="submit" class="btn btn-primary">{{ 'Ustaw hasło'|trans }}</button>
     {{ form_end(resetForm) }}
 {% endblock %}

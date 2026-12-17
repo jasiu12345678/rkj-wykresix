@@ -1,37 +1,52 @@
-<h2>Historia pomiarów ({{ measurements|length }})</h2>
+<h2 class="sheet-table__title">{{ 'Historia pomiarów'|trans }} ({{ measurements|length }})</h2>
 
 {% if measurements is empty %}
-    <p>Brak zapisanych pomiarów w tym skoroszycie.</p>
+    <p>{{ range.empty ? 'Brak zapisanych pomiarów w tym skoroszycie.'|trans : 'Brak pomiarów w wybranym zakresie dat.'|trans }}</p>
 {% else %}
-    <table>
+    <table class="table sheet-table">
         <thead>
         <tr>
-            <th>Data</th>
-            <th>Wartość</th>
-            <th>Notatka</th>
-            {% if editable %}<th>Akcje</th>{% endif %}
+            <th>{{ 'Data'|trans }}</th>
+            <th>{{ 'Wartość'|trans }}</th>
+            <th>{{ 'Notatka'|trans }}</th>
+            {% if editable %}<th class="sheet-table__actions">{{ 'Akcje'|trans }}</th>{% endif %}
         </tr>
         </thead>
         <tbody>
         {% for measurement in measurements %}
+            {% if editForm is defined and editForm.vars.data is same as(measurement) %}
+            <tr class="sheet-table__edit">
+                <td colspan="4">
+                    {{ form_start(editForm, { attr: { 'data-controller': 'inline-edit', 'data-action': 'keydown.esc->inline-edit#cancel' } }) }}
+                        {{ include('measurement/_form.html.twig', { form: editForm, autofocus: true }) }}
+                        <button type="submit" class="btn btn-primary">{{ 'Zapisz'|trans }}</button>
+                        <a href="{{ path('app_sheet_show', { id: workbook.id }|merge(range.toQuery)) }}" class="btn btn-outline-secondary" data-inline-edit-target="cancel">{{ 'Anuluj'|trans }}</a>
+                    {{ form_end(editForm) }}
+                </td>
+            </tr>
+            {% else %}
             <tr>
-                <td>{{ measurement.measuredAt ? measurement.measuredAt|date('Y-m-d') : '-' }}</td>
-                <td>{{ measurement.value }}</td>
-                <td>{{ measurement.note ?: '-' }}</td>
+                <td>{{ measurement.measuredAt ? measurement.measuredAt|date : '-' }}</td>
+                <td class="sheet-table__value">{{ measurement.value|number_format }}{{ workbook.unit ? ' ' ~ workbook.unit }}</td>
+                <td class="sheet-table__note">{{ measurement.note ?: '—' }}</td>
                 {% if editable %}
-                <td>
-                    <a href="{{ path('measurement_edit', { id: measurement.id }) }}">Edytuj</a>
+                <td class="sheet-table__actions">
+                    <a href="{{ path('measurement_edit', { id: measurement.id }|merge(range.toQuery)) }}" class="sheet-icon" title="{{ 'Edytuj'|trans }}" aria-label="{{ 'Edytuj pomiar'|trans }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>
+                    </a>
 
                     <form method="post"
-                          action="{{ path('measurement_delete', { id: measurement.id }) }}"
-                          style="display:inline;"
-                          onsubmit="return confirm('Czy na pewno chcesz usunąć ten pomiar?');">
+                          action="{{ path('measurement_delete', { id: measurement.id }|merge(range.toQuery)) }}"
+                          onsubmit="return confirm('{{ 'Czy na pewno chcesz usunąć ten pomiar?'|trans|e('js') }}');">
                         <input type="hidden" name="_token" value="{{ csrf_token('delete_measurement_' ~ measurement.id) }}">
-                        <button type="submit">Usuń</button>
+                        <button type="submit" class="sheet-icon" title="{{ 'Usuń'|trans }}" aria-label="{{ 'Usuń pomiar'|trans }}">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+                        </button>
                     </form>
                 </td>
                 {% endif %}
             </tr>
+            {% endif %}
         {% endfor %}
         </tbody>
     </table>

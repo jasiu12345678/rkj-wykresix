@@ -31,6 +31,7 @@ class RegistrationFormType extends AbstractType
                 'invalid_message' => 'Hasła muszą być takie same.',
                 'first_options' => [
                     'label' => 'Hasło',
+                    'help' => 'Minimum 8 znaków.',
                     'attr' => ['autocomplete' => 'new-password'],
                 ],
                 'second_options' => [

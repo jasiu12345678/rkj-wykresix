@@ -5,10 +5,15 @@
 {% block body %}
     <section class="sheet-measurements">
         <h1>{{ workbook.title }}</h1>
-        <p>Udostępniony skoroszyt, tylko do wglądu.</p>
+        {% if workbook.targetValue is not null %}<p>{{ 'Cel'|trans }}: {{ workbook.targetValue|number_format }}{{ workbook.unit ? ' ' ~ workbook.unit }}</p>{% endif %}
+        <p>{{ 'Udostępniony skoroszyt, tylko do wglądu.'|trans }}</p>
 
-        {{ include('measurement/_chart.html.twig', { editable: false }) }}
+        <turbo-frame id="sheet">
+            {{ include('measurement/_filter.html.twig', { route: 'app_share', route_params: { shareToken: workbook.shareToken } }) }}
 
-        {{ include('measurement/_table.html.twig', { editable: false }) }}
+            {{ include('measurement/_chart.html.twig') }}
+
+            {{ include('measurement/_table.html.twig', { editable: false }) }}
+        </turbo-frame>
     </section>
 {% endblock %}

@@ -1,11 +1,11 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Reset hasła{% endblock %}
+{% block title %}{{ 'Reset hasła'|trans }}{% endblock %}
 
 {% block body %}
     {{ form_start(requestForm) }}
-        <h1>Reset hasła</h1>
-        <p>Podaj adres konta. Wyślemy link do ustawienia nowego hasła.</p>
+        <h1>{{ 'Reset hasła'|trans }}</h1>
+        <p>{{ 'Podaj adres konta. Wyślemy link do ustawienia nowego hasła.'|trans }}</p>
 
         {% for flash_error in app.flashes('reset_password_error') %}
             <div class="alert alert-danger" role="alert">{{ flash_error }}</div>
@@ -13,7 +13,7 @@
 
         {{ form_row(requestForm.email) }}
 
-        <button type="submit" class="btn btn-primary">Wyślij link</button>
-        <a href="{{ path('app_login') }}" class="d-inline-block mt-3">Wróć do logowania</a>
+        <button type="submit" class="btn btn-primary">{{ 'Wyślij link'|trans }}</button>
+        <a href="{{ path('app_login') }}" class="d-inline-block mt-3">{{ 'Wróć do logowania'|trans }}</a>
     {{ form_end(requestForm) }}
 {% endblock %}

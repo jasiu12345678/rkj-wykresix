@@ -1,66 +1,41 @@
 {% extends 'sheet/sheet.html.twig' %}
 
-{% block title %}WykresiX - ekran główny{% endblock %}
+{% block title %}{{ 'Moje skoroszyty'|trans }}{% endblock %}
 
 {% block body %}
-    <style>
-        .container {
-            border: 5px solid black;
-            background-color: lightgray;
-            text-align: left;
-            padding: 16px;
-        }
-
-        .new-sheet-btn,
-        a.button {
-            display: inline-block;
-            padding: 6px 12px;
-            border: 1px solid #038a58;
-            border-radius: 4px;
-            background-color: #04AA6D;
-            color: #ffffff;
-            text-decoration: none;
-            cursor: pointer;
-            font-size: 16px;
-        }
-
-        .new-sheet-btn:hover,
-        a.button:hover {
-            background-color: #039660;
-        }
-
-        .sheets-list {
-            margin-top: 16px;
-            padding-left: 20px;
-        }
-
-        .sheets-list li {
-            margin-bottom: 8px;
-        }
-    </style>
-
-    <div class="container">
-        <h2>Moje skoroszyty.</h2>
-
-        {% for message in app.flashes('success') %}
-            <div class="alert alert-success">{{ message }}</div>
-        {% endfor %}
-
-        <a href="{{ path('app_sheet_new') }}" class="button new-sheet-btn">Dodaj nowy skoroszyt (+)</a>
-
-        {% if workbooks is defined %}
-            {% if workbooks is empty %}
-                <p>Nie masz jeszcze żadnego skoroszytu.</p>
-            {% else %}
-                <ul class="sheets-list">
-                    {% for workbook in workbooks %}
-                        <li>
-                            <strong>{{ workbook.title ?? ('Skoroszyt #' ~ workbook.id) }}</strong>
-                            — <a href="{{ path('app_sheet_show', { id: workbook.id }) }}">Otwórz pomiary</a>
-                        </li>
-                    {% endfor %}
-                </ul>
-            {% endif %}
-        {% endif %}
+    <div class="sheet-heading">
+        <h1>{{ 'Moje skoroszyty'|trans }}</h1>
+        <a href="{{ path('app_sheet_new') }}" class="btn btn-primary sheet-add" title="{{ 'Nowy skoroszyt'|trans }}" aria-label="{{ 'Nowy skoroszyt'|trans }}">+</a>
     </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">{{ message|trans }}</div>
+    {% endfor %}
+
+    {% if summaries is empty %}
+        <div class="sheet-panel text-center">
+            <p>{{ 'Nie masz jeszcze żadnego skoroszytu.'|trans }}</p>
+            <a href="{{ path('app_sheet_new') }}" class="btn btn-primary">{{ 'Dodaj pierwszy skoroszyt'|trans }}</a>
+        </div>
+    {% else %}
+        <ul class="sheet-list">
+            {% for summary in summaries %}
+                <li class="sheet-card">
+                    <div class="sheet-card__top">
+                        <h2><a href="{{ path('app_sheet_show', { id: summary.workbook.id }) }}" class="stretched-link">{{ summary.workbook.title }}</a></h2>
+                        <span>{{ summary.workbook.unit }}</span>
+                    </div>
+                    {% if summary.measurementCount > 0 %}
+                        <span>{{ 'Ostatni pomiar, %date%'|trans({ '%date%': summary.lastMeasuredAt|date }) }}</span>
+                        <div class="sheet-card__bottom">
+                            <strong>{{ summary.lastValue|number_format }}{{ summary.workbook.unit ? ' ' ~ summary.workbook.unit }}</strong>
+                            <span>{{ '%count% pomiar|%count% pomiary|%count% pomiarów'|trans({ '%count%': summary.measurementCount }) }}</span>
+                        </div>
+                    {% else %}
+                        <span>{{ 'Brak pomiarów'|trans }}</span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
 {% endblock %}

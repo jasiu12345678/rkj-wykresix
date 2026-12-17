@@ -29,7 +29,7 @@ final class HomePageControllerTest extends WebTestCase
 
         self::assertSelectorTextContains('body', 'Zalogowano jako: jan@example.com');
         self::assertCount(0, $crawler->selectLink('Zaloguj się'));
-        self::assertCount(1, $crawler->filter('main a[href="/sheet"]'));
+        self::assertSame('Moje skoroszyty', $crawler->filter('main a[href="/sheet"]')->text());
     }
 
     public function testShowsNoHealthAdviceNotice(): void

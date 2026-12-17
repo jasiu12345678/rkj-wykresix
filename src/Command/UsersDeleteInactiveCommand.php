@@ -2,6 +2,7 @@
 
 namespace App\Command;
 
+use App\Repository\ResetPasswordRequestRepository;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -24,6 +25,7 @@ class UsersDeleteInactiveCommand
 {
     public function __construct(
         private readonly UserRepository $userRepository,
+        private readonly ResetPasswordRequestRepository $resetPasswordRequestRepository,
         private readonly EntityManagerInterface $entityManager,
     ) {
     }
@@ -49,6 +51,8 @@ class UsersDeleteInactiveCommand
         }
 
         foreach ($users as $user) {
+            // these rows have no CASCADE and would block deleting the user
+            $this->resetPasswordRequestRepository->removeRequests($user);
             $this->entityManager->remove($user);
         }
         $this->entityManager->flush();
